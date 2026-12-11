@@ -1,0 +1,41 @@
+# Maintainer: codinglombok <https://github.com/codinglombok/LombokDownload>
+# AUR package building the CLI and Native Messaging Host from the v0.1.0 tag.
+pkgname=lombokdownload
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Multi-segment HTTP download accelerator with crash-safe resume"
+arch=('x86_64' 'aarch64')
+url="https://github.com/codinglombok/LombokDownload"
+license=('MIT' 'Apache')
+makedepends=('cargo' 'git')
+source=("${pkgname}-git::git+https://github.com/codinglombok/LombokDownload.git#tag=v${pkgver}")
+# Git-tag sources use SKIP for the checksum; integrity is anchored by the tag.
+sha256sums=('SKIP')
+options=('!lto')
+
+build() {
+  cd "${srcdir}/${pkgname}-git"
+  export CARGO_TARGET_DIR="${srcdir}/target"
+  cargo build --release --locked \
+    -p lombokdownload-cli -p lombokdownload-nmh
+}
+
+check() {
+  cd "${srcdir}/${pkgname}-git"
+  cargo test --release --locked \
+    -p lombokdownload-core -p lombokdownload-cli
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-git"
+  install -Dm755 "${srcdir}/target/release/lombokdownload" \
+    "${pkgdir}/usr/bin/lombokdownload"
+  install -Dm755 "${srcdir}/target/release/lombokdownload-nmh" \
+    "${pkgdir}/usr/bin/lombokdownload-nmh"
+  install -Dm644 README.md \
+    "${pkgdir}/usr/share/doc/lombokdownload/README.md"
+  install -Dm644 LICENSE-MIT \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-APACHE"
+}

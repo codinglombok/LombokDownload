@@ -1,0 +1,87 @@
+name: Publish registries
+
+# Publishing runs only for tagged releases and always from a `release`
+# published event, so the registry versions match the GitHub release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crates-io:
+    name: crates.io
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - name: publish crates (dependency order)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          for crate in lombokdownload-core lombokdownload-ffi \
+                       lombokdownload-py lombokdownload-node \
+                       lombokdownload-cli lombokdownload-nmh; do
+            cargo publish -p "$crate"
+          done
+
+  pypi:
+    name: PyPI (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+          - os: ubuntu-latest
+            target: aarch64
+            manylinux: auto
+          - os: macos-15
+            target: apple-silicon
+          - os: windows-latest
+            target: x64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      # Required for PyPI trusted publishing (OIDC).
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build wheels with maturin
+        uses: PyO3/maturin-action@fdd104694b233054d6e985e29b3af9f126af7ac6 # v1.9.0
+        with:
+          working-directory: crates/lombokdownload-py
+          command: build
+          args: --release --out dist --features pyo3/extension-module
+          manylinux: ${{ matrix.manylinux || 'auto' }}
+      - name: publish to PyPI (trusted publishing)
+        uses: pypa/gh-action-pypi-publish@4bb033805d9e19112d8c697528791ff53f6c2f74 # v1.9.0
+        with:
+          packages-dir: crates/lombokdownload-py/dist
+
+  npm:
+    name: npm (@codinglombok/lombokdownload)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org/
+      - name: build native binding
+        run: cargo build --release -p lombokdownload-node
+      - name: stage binding for npm
+        run: |
+          cp target/release/liblombokdownload_node.so crates/lombokdownload-node/lombokdownload.node
+      - name: publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
+        working-directory: crates/lombokdownload-node

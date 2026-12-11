@@ -1,0 +1,31 @@
+# winget manifest for LombokDownload (Windows Package Manager).
+#
+# InstallerSha256 is stamped by the release workflow when the first binary
+# zip is published; see docs/TECH_DEBT.md TD-014.
+PackageIdentifier: codinglombok.LombokDownload
+PackageVersion: 0.1.0
+PackageLocale: en-US
+Publisher: codinglombok
+PublisherUrl: https://github.com/codinglombok
+PackageName: LombokDownload
+PackageLicense: MIT OR Apache-2.0
+ShortDescription: Multi-segment HTTP download accelerator with crash-safe resume
+Description: >
+  LombokDownload accelerates HTTP/HTTPS downloads with parallel byte ranges,
+  work-stealing segments, a bounded batch queue, crash-safe resume state and
+  rotating text logs. Ships a CLI, a Native Messaging Host and browser
+  extension bindings.
+Moniker: lombokdownload
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    InstallerUrl: https://github.com/codinglombok/LombokDownload/releases/download/v0.1.0/LombokDownload-v0.1.0-x86_64-pc-windows-msvc.zip
+    InstallerSha256: SET-BY-RELEASE-WORKFLOW-ON-FIRST-PUBLISH
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: lombokdownload.exe
+        PortableCommandAlias: lombokdownload
+      - RelativeFilePath: lombokdownload-nmh.exe
+        PortableCommandAlias: lombokdownload-nmh
+ManifestType: singleton
+ManifestVersion: 1.6.0

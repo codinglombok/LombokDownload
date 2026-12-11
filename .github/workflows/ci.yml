@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least privilege by default; jobs elevate only what they need.
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_TARGET_DIR: ${{ github.workspace }}/target
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          components: clippy,rustfmt
+      - name: Cache cargo registry & target
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: ${{ runner.os }}-cargo-
+
+      - name: rustfmt check
+        run: cargo fmt --check
+
+      - name: clippy (deny warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: unit + integration tests (includes the i18n completeness gate)
+        run: cargo test --workspace
+
+      - name: i18n completeness (explicit, all features)
+        run: cargo test -p lombokdownload-core --test i18n_completeness
+
+      - name: build Python extension module
+        run: cargo build -p lombokdownload-py --features extension-module
+
+      - name: build Node.js native module
+        run: cargo build -p lombokdownload-node
+
+      - name: verify generated C header exists
+        shell: bash
+        run: test -f crates/lombokdownload-ffi/include/lombokdownload.h && grep -q "LOMBOKDOWNLOAD_H" crates/lombokdownload-ffi/include/lombokdownload.h
+
+      - name: compile the C example against the header (Linux/macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          gcc crates/lombokdownload-ffi/examples/example.c \
+            -I crates/lombokdownload-ffi/include \
+            -L target/debug -llombokdownload_ffi -lpthread -ldl -lm \
+            -o /tmp/ld_example && echo "C example linked"
+
+  cargo-deny:
+    name: licenses & advisories (cargo-deny)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      - name: install cargo-deny
+        run: cargo install --locked cargo-deny
+      - name: cargo deny check
+        run: cargo deny check

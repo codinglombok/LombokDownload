@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
+  "_comment": "hash is stamped by the release workflow when the first binary zip is published; see docs/TECH_DEBT.md TD-014.",
+  "version": "0.1.0",
+  "homepage": "https://github.com/codinglombok/LombokDownload",
+  "description": "Multi-segment HTTP download accelerator with crash-safe resume, bounded batch queue, rotating logs and security hardening.",
+  "license": "MIT OR Apache-2.0",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/codinglombok/LombokDownload/releases/download/v0.1.0/LombokDownload-v0.1.0-x86_64-pc-windows-msvc.zip",
+      "hash": "SET-BY-RELEASE-WORKFLOW-ON-FIRST-PUBLISH"
+    },
+    "arm64": {
+      "url": "https://github.com/codinglombok/LombokDownload/releases/download/v0.1.0/LombokDownload-v0.1.0-aarch64-pc-windows-msvc.zip",
+      "hash": "SET-BY-RELEASE-WORKFLOW-ON-FIRST-PUBLISH"
+    }
+  },
+  "bin": [
+    "lombokdownload.exe",
+    "lombokdownload-nmh.exe"
+  ],
+  "checkver": {
+    "github": "https://github.com/codinglombok/LombokDownload"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/codinglombok/LombokDownload/releases/download/v$version/LombokDownload-v$version-x86_64-pc-windows-msvc.zip"
+      },
+      "arm64": {
+        "url": "https://github.com/codinglombok/LombokDownload/releases/download/v$version/LombokDownload-v$version-aarch64-pc-windows-msvc.zip"
+      }
+    }
+  }
+}

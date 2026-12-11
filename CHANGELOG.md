@@ -68,6 +68,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `download`/`downloadBatchFile`/`resume`, task controls, snapshots) with
   `package.json` (`@codinglombok/lombokdownload`), `index.js` loader and
   hand-maintained `index.d.ts`; verified end-to-end with Node v24.
+### Added — Stage 6: SHA-pinned CI, security & release workflows
+
+- `.github/workflows/ci.yml` — 3-OS matrix (Ubuntu/Windows/macOS):
+  `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
+  the full test suite including the i18n completeness gate, Python/Node/FFI
+  builds and a real `gcc` link of the C example; separate cargo-deny job.
+- `.github/workflows/security.yml` — weekly + per-push `cargo audit`,
+  CycloneDX SBOM generation, and CodeQL analysis for Rust & JavaScript.
+- `.github/workflows/release.yml` — tag-driven builds for six targets
+  (linux/windows/macOS × x86_64/aarch64), browser-extension zips with shared
+  code bundled, `SHA256SUMS.txt`, draft GitHub release with all assets.
+- `.github/workflows/publish-registries.yml` — crates.io in dependency order,
+  PyPI wheels via maturin-action with OIDC trusted publishing, npm publish.
+- Every `uses:` is pinned to a full 40-character commit SHA with a version
+  comment (SHAs fetched from upstream via `git ls-remote`); least-privilege
+  `permissions` on every job; Dependabot keeps cargo, npm, pip and
+  github-actions fresh.
+- `.github/dependabot.yml`, issue templates (bug/feature) and PR template.
+- `packaging/` — Homebrew formula, Scoop manifest, winget singleton manifest
+  and AUR PKGBUILD.
+
 ### Added — Stage 4: 12-language internationalization
 
 - `crates/lombokdownload-core/src/i18n.rs` — Project Fluent localization

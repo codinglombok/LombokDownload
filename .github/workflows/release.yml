@@ -1,0 +1,140 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive_ext: tar.gz
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive_ext: tar.gz
+            cross: true
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive_ext: zip
+          - target: aarch64-pc-windows-msvc
+            os: windows-latest
+            archive_ext: zip
+          - target: x86_64-apple-darwin
+            os: macos-15
+            archive_ext: tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-15
+            archive_ext: tar.gz
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: install cross (linux aarch64)
+        if: matrix.cross
+        run: cargo install --locked cross
+
+      - name: build CLI + NMH (+ FFI shared libraries)
+        shell: bash
+        run: |
+          BUILD=(cargo)
+          if [ "${{ matrix.cross }}" = "true" ]; then BUILD=(cross); fi
+          "${BUILD[@]}" build --release --target ${{ matrix.target }} \
+            -p lombokdownload-cli -p lombokdownload-nmh -p lombokdownload-ffi
+
+      - name: stage artifacts
+        shell: bash
+        run: |
+          T=${{ matrix.target }}
+          EXT=${{ matrix.archive_ext }}
+          BIN=release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}
+          mkdir -p "$BIN"
+          OUT=target/$T/release
+          # Binaries (CLI + NMH) with platform-appropriate suffixes.
+          for name in lombokdownload lombokdownload-nmh; do
+            if [ -f "$OUT/$name.exe" ]; then cp "$OUT/$name.exe" "$BIN/"; else cp "$OUT/$name" "$BIN/"; fi
+          done
+          # Shared/static library + C header for FFI consumers.
+          ls "$OUT" | grep -E 'liblombokdownload_ffi\.(so|dylib|dll)' | while read -r f; do cp "$OUT/$f" "$BIN/"; done
+          cp crates/lombokdownload-ffi/include/lombokdownload.h "$BIN/" 2>/dev/null || true
+          cp README.md LICENSE-MIT LICENSE-APACHE "$BIN/" 2>/dev/null || true
+          # Archive per platform convention.
+          if [ "$EXT" = "zip" ]; then
+            7z a "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip" "$BIN" || \
+              powershell -Command "Compress-Archive -Path '$BIN' -DestinationPath 'release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip'"
+          else
+            tar czf "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.tar.gz" "$BIN"
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.target }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  extensions:
+    name: package browser extensions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: bundle shared code into each extension
+        run: |
+          for ext in chromium firefox; do
+            rm -rf "packaging-out/$ext/shared"
+            mkdir -p "packaging-out/$ext"
+            cp -r extensions/shared "packaging-out/$ext/shared"
+            cp -r extensions/$ext/* "packaging-out/$ext/"
+            cd "packaging-out/$ext" && zip -r "../lombokdownload-$ext-${GITHUB_REF_NAME}.zip" . && cd - >/dev/null
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extensions
+          path: packaging-out/*.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: attach artifacts & SHA256SUMS
+    needs: [build, extensions]
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to create the GitHub release and upload assets.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: generate SHA256SUMS.txt
+        run: |
+          cd dist
+          find . -maxdepth 1 -type f \( -name '*.zip' -o -name '*.tar.gz' \) -print0 \
+            | xargs -0 sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: create release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "LombokDownload $GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md for the release notes."
+          gh release upload "$GITHUB_REF_NAME" dist/* --clobber

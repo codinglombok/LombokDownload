@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a defect in LombokDownload
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill in the
+        details below — without logs and reproduction steps we usually
+        cannot reproduce the issue.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI (lombokdownload get/batch/resume/verify)
+        - Core engine (crates/lombokdownload-core)
+        - C-ABI / FFI
+        - Python binding
+        - Node.js binding
+        - Native Messaging Host
+        - Browser extension (Chromium)
+        - Browser extension (Firefox)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `lombokdownload --version` or the crate/package version.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: OS and architecture
+      placeholder: Linux x86_64 / Windows aarch64 / macOS arm64 …
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Expected behavior, actual behavior, and how to reproduce it.
+      placeholder: |
+        1. Run `lombokdownload batch urls.txt -o ./out`
+        2. …
+        Expected: …
+        Actual: …
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: The rotating `.txt` log lines around the failure are especially helpful.
+      render: text
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I checked existing issues for duplicates
+          required: true
+        - label: I am not disclosing a security vulnerability here (use SECURITY.md instead)
+          required: true

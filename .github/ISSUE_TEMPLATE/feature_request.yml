@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose an enhancement for LombokDownload
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI (lombokdownload get/batch/resume/verify)
+        - Core engine (crates/lombokdownload-core)
+        - C-ABI / FFI
+        - Python binding
+        - Node.js binding
+        - Native Messaging Host
+        - Browser extension (Chromium)
+        - Browser extension (Firefox)
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What are you trying to achieve, and what is missing today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: A sketch of the behavior or API you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches, workarounds, or prior art you evaluated.

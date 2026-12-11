@@ -47,6 +47,10 @@ extensions, and bindings for C/C++, Python, Node.js, Go, C#, Dart and Swift.
 - **Optional SHA-256 verification** of every finished download.
 - **12-language i18n** (Project Fluent for the core/CLI, WebExtension
   `_locales` for the popup) with a completeness gate in CI.
+- **Desktop GUI** (`lombokdownload-gui`) — an IDM/FDM-style window over the
+  same engine: download queue with live per-file progress and speed,
+  pause/resume/retry, output-folder settings, and a 12-language UI (see
+  [Desktop GUI](#desktop-gui)).
 
 ## Architecture
 
@@ -98,6 +102,7 @@ The binaries land in `target/release/`:
 
 - `lombokdownload` — the CLI
 - `lombokdownload-nmh` — the Native Messaging Host
+- `lombokdownload-gui` — the desktop app
 
 To build everything (including the FFI shared library and the Python / Node.js
 native modules):
@@ -111,6 +116,42 @@ Run the test suite (unit, integration, CLI, NMH and the i18n completeness gate):
 ```sh
 cargo test --workspace
 ```
+
+## Desktop GUI
+
+`lombokdownload-gui` is the windowed front end (IDM/FDM style) built directly
+on `lombokdownload-core` — same engine, same security defaults, zero duplicated
+logic. Design rationale: [ADR-004](docs/ADR/004-desktop-gui-egui.md).
+
+```sh
+cargo run --release -p lombokdownload-gui
+```
+
+What you get in one window:
+
+- **Toolbar** — paste an `http(s)` URL, press Enter (or *Add download*);
+  *Open folder* and *Clear finished* shortcuts.
+- **Settings panel** — output folder (with Downloads/Desktop/Home quick
+  picks), segments per file (1–32), max concurrent files (1–16, applied live),
+  optional global rate limit (`5MB` syntax), private-network allowance for
+  LANs, and a language selector.
+- **Queue** — one row per download: colored status chip (queued/running/
+  paused/completed/failed), truncated URL, live progress bar with transferred/
+  total bytes and measured speed, plus per-row Pause / Resume / Retry.
+- **Status bar** — aggregate active/done/failed counts and total speed, plus
+  recent event notices.
+- **12 languages** — same locale set as the engine (`en`, `id`, `zh-Hans`,
+  `es`, `ar`, `hi`, `fr`, `de`, `ja`, `ko`, `pt`, `ru`), switched live,
+  persisted with the rest of the settings in
+  `<config>/lombokdownload/settings.json`.
+
+Installers are built by the release workflow for every tag:
+
+| Platform | Artifact | Install |
+| --- | --- | --- |
+| Windows x64 | `LombokDownload-setup-<ver>.exe` | Inno Setup wizard (GUI + CLI + NMH) |
+| Debian/Ubuntu amd64 | `lombokdownload-gui_<ver>_amd64.deb` | `sudo apt install ./…deb` |
+| All 6 release targets | portable archive | extract & run `lombokdownload-gui` |
 
 ## CLI usage
 

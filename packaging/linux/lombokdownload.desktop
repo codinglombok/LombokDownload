@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LombokDownload
+GenericName=Download Manager
+Comment=Multi-segment download accelerator with crash-safe resume
+Exec=lombokdownload-gui
+TryExec=lombokdownload-gui
+Icon=lombokdownload
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+Keywords=download;manager;accelerator;unduhan;
+StartupNotify=true

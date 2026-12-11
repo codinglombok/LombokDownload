@@ -1,0 +1,54 @@
+[package]
+name = "lombokdownload-gui"
+description = "Desktop GUI front end (egui/eframe) for the LombokDownload engine: download queue, per-file progress, pause/resume, and a 12-language interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "lombokdownload-gui"
+path = "src/main.rs"
+
+[dependencies]
+lombokdownload-core.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+fluent-bundle.workspace = true
+unic-langid.workspace = true
+eframe = { version = "0.29", default-features = false, features = [
+    "accesskit",
+    "default_fonts",
+    "glow",
+    "wayland",
+    "x11",
+] }
+open = "5"
+dirs = "5"
+
+[package.metadata.deb]
+maintainer = "codinglombok maintainers <codinglombok@users.noreply.github.com>"
+extended-description = """\
+LombokDownload desktop application: multi-segment HTTP download acceleration \
+with crash-safe resume, a bounded batch queue, per-file progress, pause/resume, \
+and a 12-language interface backed by Project Fluent.
+"""
+section = "net"
+priority = "optional"
+depends = "$auto, libx11-6, libxkbcommon0, libwayland-client0, libgl1, libxcb1"
+assets = [
+    ["../../target/release/lombokdownload-gui", "usr/bin/", "755"],
+    [
+        "../../packaging/linux/lombokdownload.desktop",
+        "usr/share/applications/",
+        "644",
+    ],
+    [
+        "../../packaging/icon/lombokdownload.svg",
+        "usr/share/icons/hicolor/scalable/apps/lombokdownload.svg",
+        "644",
+    ],
+]

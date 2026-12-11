@@ -148,3 +148,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   human-readable rate limits (`5MB`, `512KiB`, plain bytes); 4 end-to-end
   tests spawning the real binary.
 
+### Added — Stage 7: desktop GUI (IDM/FDM-style window)
+
+- `lombokdownload-gui` — egui/eframe 0.29 desktop front end calling
+  `lombokdownload-core` directly (private 2-worker tokio runtime + 150 ms
+  snapshot polling; synchronous `pause_task`/`resume_task`/
+  `set_max_concurrent_files` from the UI thread; no engine logic duplicated).
+  Toolbar (URL + add/open-folder/clear-finished), settings panel (output
+  folder quick picks, segments 1–32, live concurrency 1–16, `5MB`-syntax rate
+  limit with Apply & restart, private-network allowance, language selector),
+  queue rows (status chip, live progress bar with bytes + measured speed,
+  per-row pause/resume/retry), and an aggregate status bar with event notices.
+- GUI i18n — embedded Fluent `gui.ftl` for the same 12 languages as the core
+  (`en id zh-Hans es ar hi fr de ja ko pt ru`), `en` fallback, live language
+  switching, and a test asserting every one of the 23 UI labels exists in
+  every language.
+- Settings persistence — `settings.json` in the OS config dir
+  (`dirs`), load with range clamping + language validation, silent fallback to
+  defaults on malformed files.
+- Desktop packaging — `[package.metadata.deb]` (`cargo-deb`: `/usr/bin`
+  binary, `.desktop` entry, hicolor SVG icon), Inno Setup script
+  `packaging/windows/lombokdownload-gui.iss` (GUI + CLI + NMH, desktop/start
+  menu shortcuts, icon `.ico`), and generated icons
+  (`packaging/icon/lombokdownload.{svg,ico}` + 256 px PNG).
+- `release.yml` — GUI binary added to all six target archives; new
+  `windows-installer` job (Inno Setup via Chocolatey, version stamped from the
+  tag) and `linux-deb` job (`cargo-deb`); SHA256SUMS now covers every asset.
+- ADR-004 records the egui/eframe choice over Tauri/GTK/Electron and its
+  consequences (TD-016/017/018).
+

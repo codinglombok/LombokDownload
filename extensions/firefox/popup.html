@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LombokDownload</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1 data-i18n="popupTitle">LombokDownload</h1>
+    <span id="host-status" class="status-dot" title=""></span>
+  </header>
+
+  <section class="card">
+    <label for="concurrency" data-i18n="concurrentLabel">Files downloaded at once</label>
+    <input id="concurrency" type="number" min="1" max="16" value="3" />
+    <p class="hint" data-i18n="concurrentHelp">1–16; applies to the native engine.</p>
+    <button id="save-settings" data-i18n="saveButton">Save</button>
+    <span id="saved-msg" class="ok hidden" data-i18n="savedMsg">Saved.</span>
+  </section>
+
+  <section class="card">
+    <label for="grab-filter" data-i18n="grabFilterLabel">Link filter (extension list or regex)</label>
+    <input id="grab-filter" type="text" placeholder=".zip, .iso, .pdf" />
+    <button id="grab-links" data-i18n="grabButton">Grab links from current tab</button>
+    <p id="grab-result" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="statusTitle">Queue status</h2>
+    <ul id="task-list" class="tasks"></ul>
+    <p id="empty-status" class="hint" data-i18n="statusEmpty">No downloads yet.</p>
+  </section>
+
+  <script src="shared/grabber.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

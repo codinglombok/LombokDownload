@@ -68,6 +68,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `download`/`downloadBatchFile`/`resume`, task controls, snapshots) with
   `package.json` (`@codinglombok/lombokdownload`), `index.js` loader and
   hand-maintained `index.d.ts`; verified end-to-end with Node v24.
+### Added — Stage 3: Native Messaging Host & browser extensions
+
+- `lombokdownload-nmh` — Native Messaging Host speaking the 32-bit
+  native-endian length-prefixed JSON framing on stdio with a hard 1 MiB
+  per-message cap; JSON-RPC commands `ping`, `enqueue_single`, `enqueue_batch`
+  (URLs array or batch file), `get_status`, `pause_task`, `resume_task`,
+  `update_concurrency`; `install` subcommand writing host manifests for
+  Chrome/Chromium/Edge (Linux paths + macOS + Windows HKCU registry) and
+  Firefox; dedicated tokio runtime per host process with rotating-log support.
+- `extensions/shared` — cross-browser native-messaging client
+  (`nmh-client.js`), download interception policy with default + user
+  extension/domain exclusions (`exclusion.js`), and a self-contained batch
+  link grabber (`grabber.js`) injectable via `scripting.executeScript`.
+- `extensions/chromium` — Manifest V3 (service worker, no inline scripts for
+  CSP), downloads.onCreated interception, responsive popup with concurrency
+  setting, link grabber and live queue status with pause/resume.
+- `extensions/firefox` — Manifest V2 WebExtension with the same feature set
+  and `browser_specific_settings.gecko.id = lombokdownload@codinglombok.org`.
+- 8 NMH acceptance tests: framing roundtrip, oversized-frame rejection,
+  dispatch, batch forwarding into the core engine, spawned-process stdio e2e,
+  manifest installation, and JSON validation of both extension manifests.
+
 - `lombokdownload-cli` — `clap` + `indicatif` CLI with `get`, `batch`
   (`.txt`/RFC 4180 `.csv`, `--concurrent-files`, `--log-dir`,
   `--log-max-entries`, `--log-max-bytes`), `resume` and `verify` subcommands;

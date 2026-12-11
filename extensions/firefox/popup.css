@@ -1,0 +1,41 @@
+/* LombokDownload popup — responsive down to ~320px popup width. */
+:root { --accent: #2979ff; --bg: #10141c; --card: #1a212e; --text: #e8ecf3; --muted: #8fa0b8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100%; min-width: 300px; max-width: 420px;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text); padding: 12px;
+}
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 1.05rem; margin: 0; }
+h2 { font-size: 0.95rem; margin: 0 0 6px; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: #666; }
+.status-dot.on { background: #33c48d; }
+.status-dot.off { background: #e05555; }
+.card { background: var(--card); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+input[type="text"], input[type="number"] {
+  width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #2c3849;
+  background: #0d1118; color: var(--text); font-size: 0.9rem;
+}
+button {
+  margin-top: 8px; padding: 7px 12px; border: 0; border-radius: 6px;
+  background: var(--accent); color: #fff; font-size: 0.9rem; cursor: pointer;
+}
+button:hover { filter: brightness(1.1); }
+.hint { color: var(--muted); font-size: 0.78rem; margin: 6px 0 0; }
+.ok { color: #33c48d; font-size: 0.8rem; margin-left: 8px; }
+.hidden { display: none; }
+.tasks { list-style: none; margin: 0; padding: 0; }
+.tasks li {
+  display: flex; align-items: center; gap: 8px; padding: 6px 0;
+  border-bottom: 1px solid #222c3a; font-size: 0.8rem; word-break: break-all;
+}
+.tasks li:last-child { border-bottom: 0; }
+.state { flex: 0 0 auto; font-weight: 600; text-transform: uppercase; font-size: 0.68rem; }
+.state.completed { color: #33c48d; }
+.state.failed { color: #e05555; }
+.state.running { color: var(--accent); }
+.state.paused { color: #e8b53d; }
+button.mini { margin: 0; padding: 3px 8px; font-size: 0.7rem; background: #2c3849; }

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "LombokDownload",
+  "version": "0.1.0",
+  "description": "Hand browser downloads to the LombokDownload multi-segment engine via the secure Native Messaging Host.",
+  "minimum_chrome_version": "106",
+  "permissions": [
+    "nativeMessaging",
+    "downloads",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "LombokDownload",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icons/128.png"
+    }
+  },
+  "icons": {
+    "128": "icons/128.png"
+  }
+}

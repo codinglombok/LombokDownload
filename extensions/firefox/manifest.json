@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "LombokDownload",
+  "version": "0.1.0",
+  "description": "Hand browser downloads to the LombokDownload multi-segment engine via the secure Native Messaging Host.",
+  "permissions": [
+    "nativeMessaging",
+    "downloads",
+    "activeTab",
+    "scripting",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_title": "LombokDownload",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lombokdownload@codinglombok.org",
+      "strict_min_version": "102.0"
+    }
+  }
+}

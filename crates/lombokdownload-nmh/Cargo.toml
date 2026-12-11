@@ -1,0 +1,20 @@
+[package]
+name = "lombokdownload-nmh"
+description = "Secure Native Messaging Host bridging browser extensions to the LombokDownload engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "lombokdownload-nmh"
+path = "src/main.rs"
+
+[dependencies]
+lombokdownload-core.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+anyhow.workspace = true

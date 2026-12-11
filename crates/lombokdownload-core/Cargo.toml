@@ -1,0 +1,28 @@
+[package]
+name = "lombokdownload-core"
+description = "Core download engine: multi-segment HTTP acceleration, crash-safe resume, bounded batch queue, rotating text logs, security hardening, and i18n"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+tokio.workspace = true
+reqwest.workspace = true
+futures.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+url.workspace = true
+csv.workspace = true
+rand.workspace = true
+fluent-bundle.workspace = true
+unic-langid.workspace = true
+sys-locale.workspace = true
+
+[lib]
+name = "lombokdownload_core"
+path = "src/lib.rs"

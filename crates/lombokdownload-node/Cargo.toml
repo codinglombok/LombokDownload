@@ -1,0 +1,23 @@
+[package]
+name = "lombokdownload-node"
+description = "Node.js / TypeScript bindings for LombokDownload via napi-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lib]
+name = "lombokdownload_node"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+lombokdownload-core.workspace = true
+tokio.workspace = true
+napi.workspace = true
+napi-derive.workspace = true
+
+[build-dependencies]
+napi-build.workspace = true

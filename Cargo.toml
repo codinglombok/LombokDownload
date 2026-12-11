@@ -1,0 +1,47 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lombokdownload-core",
+    "crates/lombokdownload-ffi",
+    "crates/lombokdownload-py",
+    "crates/lombokdownload-node",
+    "crates/lombokdownload-cli",
+    "crates/lombokdownload-nmh",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/codinglombok/LombokDownload"
+homepage = "https://github.com/codinglombok/LombokDownload"
+authors = ["codinglombok maintainers"]
+
+[workspace.dependencies]
+lombokdownload-core = { path = "crates/lombokdownload-core", version = "0.1.0" }
+tokio = { version = "1.40", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "stream"] }
+futures = "0.3"
+thiserror = "2.0"
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+url = "2.5"
+csv = "1.3"
+rand = "0.8"
+clap = { version = "4.5", features = ["derive"] }
+indicatif = "0.17"
+fluent-bundle = "0.15"
+unic-langid = "0.9"
+sys-locale = "0.3"
+pyo3 = { version = "0.22", features = ["macros"] }
+napi = { version = "2.16", default-features = false, features = ["napi4", "async", "tokio_rt"] }
+napi-derive = "2.16"
+cbindgen = "0.27"
+napi-build = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,24 @@
+[package]
+name = "lombokdownload-py"
+description = "Python bindings for LombokDownload via PyO3 + maturin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[lib]
+name = "lombokdownload_py"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+lombokdownload-core.workspace = true
+tokio.workspace = true
+pyo3.workspace = true
+
+[features]
+# Enabled when building the wheel with maturin (`pyo3/extension-module`);
+# left off for plain `cargo test` so the tests link against libpython.
+extension-module = ["pyo3/extension-module"]

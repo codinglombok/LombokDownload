@@ -1,0 +1,43 @@
+# cargo-deny configuration for LombokDownload.
+# Run with: cargo deny check licenses  /  cargo deny check  (all)
+
+[graph]
+all-features = true
+
+[licenses]
+version = 2
+# Dual license targets: MIT OR Apache-2.0. Permissive licenses of the
+# dependency tree are allowed explicitly below.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    # cbindgen (build-dependency of lombokdownload-ffi) is MPL-2.0: file-level
+    # (weak) copyleft, used only at build time to generate the C header.
+    "MPL-2.0",
+    # target-lexicon (build-dependency of PyO3) carries the LLVM exception.
+    "Apache-2.0 WITH LLVM-exception",
+    # webpki-roots ships the Mozilla root-store data set under the permissive
+    # Community Data License Agreement (data-only, no code copyleft).
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.93
+
+[advisories]
+version = 2
+# Vulnerable (CVE) advisories fail the check; unmaintained/unsound/yanked
+# crates are reported by `cargo deny check advisories` without failing the
+# license gate.
+ignore = []
+
+[bans]
+multiple-versions = "warn"
+deny = []
+
+[sources]
+unknown-registry = "warn"
+unknown-git = "warn"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

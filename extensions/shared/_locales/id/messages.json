@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "Menyerahkan unduhan peramban ke mesin multi-segmen LombokDownload melalui Native Messaging Host yang aman."
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "Koneksi host native"
+  },
+  "concurrentLabel": {
+    "message": "Jumlah unduhan serentak"
+  },
+  "concurrentHelp": {
+    "message": "1–16; berlaku untuk mesin native."
+  },
+  "saveButton": {
+    "message": "Simpan"
+  },
+  "savedMsg": {
+    "message": "Tersimpan."
+  },
+  "grabFilterLabel": {
+    "message": "Filter tautan (ekstensi atau regex)"
+  },
+  "grabButton": {
+    "message": "Ambil tautan dari tab saat ini"
+  },
+  "grabbingMsg": {
+    "message": "Memindai halaman…"
+  },
+  "grabFound": {
+    "message": "$COUNT$ tautan ditemukan.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "Mengirim $COUNT$ tautan ke LombokDownload.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "Status antrean"
+  },
+  "statusEmpty": {
+    "message": "Belum ada unduhan."
+  },
+  "taskStateQueued": {
+    "message": "Antre"
+  },
+  "taskStateRunning": {
+    "message": "Berjalan"
+  },
+  "taskStatePaused": {
+    "message": "Dijeda"
+  },
+  "taskStateCompleted": {
+    "message": "Selesai"
+  },
+  "taskStateFailed": {
+    "message": "Gagal"
+  },
+  "pauseButton": {
+    "message": "Jeda"
+  },
+  "resumeButton": {
+    "message": "Lanjut"
+  }
+}

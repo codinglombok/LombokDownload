@@ -23,6 +23,7 @@ pub mod batch_parser;
 pub mod config;
 pub mod engine;
 pub mod error;
+pub mod i18n;
 pub mod logger;
 pub mod metadata;
 pub mod security;
@@ -36,6 +37,7 @@ pub use engine::{
     TaskStatus,
 };
 pub use error::DownloadError;
+pub use i18n::{text_direction, I18n, TextDirection, AVAILABLE_LANGUAGES};
 pub use logger::{LogEntry, RotatingLogger};
 pub use metadata::{DownloadMetadata, SegmentState};
 pub use security::{resolve_safe_output_path, sanitize_filename, validate_url_security};

@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "ब्राउज़र डाउनलोड को सुरक्षित नेटिव मैसेजिंग होस्ट के माध्यम से LombokDownload मल्टी-सेगमेंट इंजन को सौंपें।"
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "नेटिव होस्ट कनेक्शन"
+  },
+  "concurrentLabel": {
+    "message": "एक साथ डाउनलोड"
+  },
+  "concurrentHelp": {
+    "message": "1–16; नेटिव इंजन पर लागू।"
+  },
+  "saveButton": {
+    "message": "सहेजें"
+  },
+  "savedMsg": {
+    "message": "सहेजा गया।"
+  },
+  "grabFilterLabel": {
+    "message": "लिंक फ़िल्टर (एक्सटेंशन या रेगेक्स)"
+  },
+  "grabButton": {
+    "message": "वर्तमान टैब से लिंक एकत्र करें"
+  },
+  "grabbingMsg": {
+    "message": "पेज स्कैन हो रहा है…"
+  },
+  "grabFound": {
+    "message": "$COUNT$ लिंक मिले।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "LombokDownload को $COUNT$ लिंक भेजे गए।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "कतार स्थिति"
+  },
+  "statusEmpty": {
+    "message": "अभी कोई डाउनलोड नहीं।"
+  },
+  "taskStateQueued": {
+    "message": "कतार में"
+  },
+  "taskStateRunning": {
+    "message": "चल रहा है"
+  },
+  "taskStatePaused": {
+    "message": "रुका हुआ"
+  },
+  "taskStateCompleted": {
+    "message": "पूर्ण"
+  },
+  "taskStateFailed": {
+    "message": "विफल"
+  },
+  "pauseButton": {
+    "message": "रोकें"
+  },
+  "resumeButton": {
+    "message": "जारी रखें"
+  }
+}

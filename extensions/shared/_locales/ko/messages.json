@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "보안 네이티브 메시징 호스트를 통해 브라우저 다운로드를 LombokDownload 멀티 세그먼트 엔진으로 전달합니다."
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "네이티브 호스트 연결"
+  },
+  "concurrentLabel": {
+    "message": "동시 다운로드 수"
+  },
+  "concurrentHelp": {
+    "message": "1–16; 네이티브 엔진에 적용됩니다."
+  },
+  "saveButton": {
+    "message": "저장"
+  },
+  "savedMsg": {
+    "message": "저장됨."
+  },
+  "grabFilterLabel": {
+    "message": "링크 필터 (확장자 또는 정규식)"
+  },
+  "grabButton": {
+    "message": "현재 탭에서 링크 수집"
+  },
+  "grabbingMsg": {
+    "message": "페이지 스캔 중…"
+  },
+  "grabFound": {
+    "message": "$COUNT$개의 링크를 찾았습니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "LombokDownload에 $COUNT$개의 링크를 보냈습니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "대기열 상태"
+  },
+  "statusEmpty": {
+    "message": "아직 다운로드가 없습니다."
+  },
+  "taskStateQueued": {
+    "message": "대기 중"
+  },
+  "taskStateRunning": {
+    "message": "실행 중"
+  },
+  "taskStatePaused": {
+    "message": "일시 중지"
+  },
+  "taskStateCompleted": {
+    "message": "완료"
+  },
+  "taskStateFailed": {
+    "message": "실패"
+  },
+  "pauseButton": {
+    "message": "일시 중지"
+  },
+  "resumeButton": {
+    "message": "재개"
+  }
+}

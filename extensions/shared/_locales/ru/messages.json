@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "Передаёт загрузки браузера в многосегментный движок LombokDownload через безопасный нативный хост обмена сообщениями."
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "Соединение с нативным хостом"
+  },
+  "concurrentLabel": {
+    "message": "Одновременных загрузок"
+  },
+  "concurrentHelp": {
+    "message": "1–16; применяется к нативному движку."
+  },
+  "saveButton": {
+    "message": "Сохранить"
+  },
+  "savedMsg": {
+    "message": "Сохранено."
+  },
+  "grabFilterLabel": {
+    "message": "Фильтр ссылок (расширения или регулярное выражение)"
+  },
+  "grabButton": {
+    "message": "Собрать ссылки с текущей вкладки"
+  },
+  "grabbingMsg": {
+    "message": "Сканирование страницы…"
+  },
+  "grabFound": {
+    "message": "Найдено ссылок: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "Отправлено в LombokDownload ссылок: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "Состояние очереди"
+  },
+  "statusEmpty": {
+    "message": "Пока нет загрузок."
+  },
+  "taskStateQueued": {
+    "message": "В очереди"
+  },
+  "taskStateRunning": {
+    "message": "Выполняется"
+  },
+  "taskStatePaused": {
+    "message": "Приостановлено"
+  },
+  "taskStateCompleted": {
+    "message": "Готово"
+  },
+  "taskStateFailed": {
+    "message": "Ошибка"
+  },
+  "pauseButton": {
+    "message": "Пауза"
+  },
+  "resumeButton": {
+    "message": "Продолжить"
+  }
+}

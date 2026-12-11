@@ -68,6 +68,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `download`/`downloadBatchFile`/`resume`, task controls, snapshots) with
   `package.json` (`@codinglombok/lombokdownload`), `index.js` loader and
   hand-maintained `index.d.ts`; verified end-to-end with Node v24.
+### Added — Stage 4: 12-language internationalization
+
+- `crates/lombokdownload-core/src/i18n.rs` — Project Fluent localization
+  (`fluent-bundle` + `unic-langid` + `sys-locale`) with all translation files
+  embedded at compile time, deterministic `en` fallback, base-language
+  matching (`pt-BR` → `pt`, `zh-CN` → `zh-Hans`) and RTL metadata for Arabic.
+- `locales/{en,id,zh-Hans,es,ar,hi,fr,de,ja,ko,pt,ru}/main.ftl` — complete
+  translations of 17 engine/CLI messages with identical `$variable` sets.
+- `extensions/shared/_locales/<lang>/messages.json` — 22 UI keys per language
+  (incl. `$COUNT$` placeholders) for both browser extensions.
+- `tests/i18n_completeness.rs` — acceptance gate proving 100% message-ID +
+  variable parity across all 12 languages (Fluent and `_locales`), runtime
+  resolution of every message, and RTL flags.
+
 ### Added — Stage 3: Native Messaging Host & browser extensions
 
 - `lombokdownload-nmh` — Native Messaging Host speaking the 32-bit

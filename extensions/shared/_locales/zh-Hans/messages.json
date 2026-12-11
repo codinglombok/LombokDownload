@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "通过安全的原生消息主机将浏览器下载交给 LombokDownload 多段下载引擎。"
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "原生主机连接"
+  },
+  "concurrentLabel": {
+    "message": "同时下载文件数"
+  },
+  "concurrentHelp": {
+    "message": "1–16；对原生引擎生效。"
+  },
+  "saveButton": {
+    "message": "保存"
+  },
+  "savedMsg": {
+    "message": "已保存。"
+  },
+  "grabFilterLabel": {
+    "message": "链接过滤（扩展名或正则）"
+  },
+  "grabButton": {
+    "message": "从当前标签页抓取链接"
+  },
+  "grabbingMsg": {
+    "message": "正在扫描页面…"
+  },
+  "grabFound": {
+    "message": "找到 $COUNT$ 个链接。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "已将 $COUNT$ 个链接发送到 LombokDownload。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "队列状态"
+  },
+  "statusEmpty": {
+    "message": "暂无下载任务。"
+  },
+  "taskStateQueued": {
+    "message": "排队中"
+  },
+  "taskStateRunning": {
+    "message": "进行中"
+  },
+  "taskStatePaused": {
+    "message": "已暂停"
+  },
+  "taskStateCompleted": {
+    "message": "已完成"
+  },
+  "taskStateFailed": {
+    "message": "已失败"
+  },
+  "pauseButton": {
+    "message": "暂停"
+  },
+  "resumeButton": {
+    "message": "恢复"
+  }
+}

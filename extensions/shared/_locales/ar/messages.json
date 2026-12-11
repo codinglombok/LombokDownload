@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "تسليم تنزيلات المتصفح إلى محرك LombokDownload متعدد المقاطع عبر مضيف المراسلة الأصلية الآمن."
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "اتصال المضيف الأصلي"
+  },
+  "concurrentLabel": {
+    "message": "عدد التنزيلات المتزامنة"
+  },
+  "concurrentHelp": {
+    "message": "1–16؛ ينطبق على المحرك الأصلي."
+  },
+  "saveButton": {
+    "message": "حفظ"
+  },
+  "savedMsg": {
+    "message": "تم الحفظ."
+  },
+  "grabFilterLabel": {
+    "message": "مرشح الروابط (امتدادات أو تعبير نمطي)"
+  },
+  "grabButton": {
+    "message": "التقاط الروابط من التبويب الحالي"
+  },
+  "grabbingMsg": {
+    "message": "جارٍ فحص الصفحة…"
+  },
+  "grabFound": {
+    "message": "تم العثور على $COUNT$ رابطاً.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "تم إرسال $COUNT$ رابطاً إلى LombokDownload.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "حالة قائمة الانتظار"
+  },
+  "statusEmpty": {
+    "message": "لا توجد تنزيلات بعد."
+  },
+  "taskStateQueued": {
+    "message": "في الانتظار"
+  },
+  "taskStateRunning": {
+    "message": "قيد التشغيل"
+  },
+  "taskStatePaused": {
+    "message": "متوقفة مؤقتاً"
+  },
+  "taskStateCompleted": {
+    "message": "مكتملة"
+  },
+  "taskStateFailed": {
+    "message": "فاشلة"
+  },
+  "pauseButton": {
+    "message": "إيقاف مؤقت"
+  },
+  "resumeButton": {
+    "message": "استئناف"
+  }
+}

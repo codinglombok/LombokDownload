@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "安全なネイティブメッセージングホストを経由して、ブラウザーのダウンロードを LombokDownload のマルチセグメントエンジンに引き渡します。"
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "ネイティブホストの接続"
+  },
+  "concurrentLabel": {
+    "message": "同時ダウンロード数"
+  },
+  "concurrentHelp": {
+    "message": "1〜16。ネイティブエンジンに適用されます。"
+  },
+  "saveButton": {
+    "message": "保存"
+  },
+  "savedMsg": {
+    "message": "保存しました。"
+  },
+  "grabFilterLabel": {
+    "message": "リンクフィルター（拡張子または正規表現）"
+  },
+  "grabButton": {
+    "message": "現在のタブからリンクを収集"
+  },
+  "grabbingMsg": {
+    "message": "ページをスキャン中…"
+  },
+  "grabFound": {
+    "message": "$COUNT$ 件のリンクが見つかりました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "$COUNT$ 件のリンクを LombokDownload に送信しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "キューの状態"
+  },
+  "statusEmpty": {
+    "message": "ダウンロードはまだありません。"
+  },
+  "taskStateQueued": {
+    "message": "待機中"
+  },
+  "taskStateRunning": {
+    "message": "実行中"
+  },
+  "taskStatePaused": {
+    "message": "一時停止"
+  },
+  "taskStateCompleted": {
+    "message": "完了"
+  },
+  "taskStateFailed": {
+    "message": "失敗"
+  },
+  "pauseButton": {
+    "message": "一時停止"
+  },
+  "resumeButton": {
+    "message": "再開"
+  }
+}

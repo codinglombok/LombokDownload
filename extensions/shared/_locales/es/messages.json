@@ -1,0 +1,78 @@
+{
+  "extName": {
+    "message": "LombokDownload"
+  },
+  "extDesc": {
+    "message": "Entrega las descargas del navegador al motor multi-segmento de LombokDownload mediante un host de mensajería nativa seguro."
+  },
+  "popupTitle": {
+    "message": "LombokDownload"
+  },
+  "hostStatusTitle": {
+    "message": "Conexión del host nativo"
+  },
+  "concurrentLabel": {
+    "message": "Descargas simultáneas"
+  },
+  "concurrentHelp": {
+    "message": "1–16; se aplica al motor nativo."
+  },
+  "saveButton": {
+    "message": "Guardar"
+  },
+  "savedMsg": {
+    "message": "Guardado."
+  },
+  "grabFilterLabel": {
+    "message": "Filtro de enlaces (extensiones o regex)"
+  },
+  "grabButton": {
+    "message": "Capturar enlaces de la pestaña actual"
+  },
+  "grabbingMsg": {
+    "message": "Analizando la página…"
+  },
+  "grabFound": {
+    "message": "Se encontraron $COUNT$ enlaces.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "grabSent": {
+    "message": "Se enviaron $COUNT$ enlaces a LombokDownload.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusTitle": {
+    "message": "Estado de la cola"
+  },
+  "statusEmpty": {
+    "message": "Aún no hay descargas."
+  },
+  "taskStateQueued": {
+    "message": "En cola"
+  },
+  "taskStateRunning": {
+    "message": "Descargando"
+  },
+  "taskStatePaused": {
+    "message": "En pausa"
+  },
+  "taskStateCompleted": {
+    "message": "Hecho"
+  },
+  "taskStateFailed": {
+    "message": "Error"
+  },
+  "pauseButton": {
+    "message": "Pausar"
+  },
+  "resumeButton": {
+    "message": "Reanudar"
+  }
+}

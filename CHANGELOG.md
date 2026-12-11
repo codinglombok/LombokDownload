@@ -52,3 +52,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   logger rotation, traversal/SSRF rejection, single-stream fallback, rate
   limiting) backed by a deterministic local HTTP test server.
 
+### Added — Stage 2: language bindings & CLI
+
+- `lombokdownload-ffi` — stable C-ABI (`ld_engine_new`, `ld_engine_enqueue_batch_file`,
+  `ld_engine_start`, `ld_download_single`, `ld_engine_free`, `ld_string_free`,
+  `ld_last_error`) with `catch_unwind` protection on every entry point,
+  thread-local error strings, and a cbindgen-generated
+  `include/lombokdownload.h` plus a compilable `examples/example.c` for C,
+  C++, Go, C#, Dart and Swift consumers.
+- `lombokdownload-py` — PyO3 bindings (`LombokDownloader` with
+  `download`/`download_batch_file`/`resume`/`pause_task`/`resume_task`/
+  `task_snapshot`), maturin `pyproject.toml`, `__init__.pyi` typing stubs and
+  `py.typed`; verified end-to-end against a local HTTP server.
+- `lombokdownload-node` — napi-rs bindings (Promise-based async
+  `download`/`downloadBatchFile`/`resume`, task controls, snapshots) with
+  `package.json` (`@codinglombok/lombokdownload`), `index.js` loader and
+  hand-maintained `index.d.ts`; verified end-to-end with Node v24.
+- `lombokdownload-cli` — `clap` + `indicatif` CLI with `get`, `batch`
+  (`.txt`/RFC 4180 `.csv`, `--concurrent-files`, `--log-dir`,
+  `--log-max-entries`, `--log-max-bytes`), `resume` and `verify` subcommands;
+  human-readable rate limits (`5MB`, `512KiB`, plain bytes); 4 end-to-end
+  tests spawning the real binary.
+

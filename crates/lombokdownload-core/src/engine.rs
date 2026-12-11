@@ -1238,6 +1238,19 @@ async fn run_segment_worker(
             (segs[my_seg].current, segs[my_seg].end)
         };
 
+        // Defensive heal for hand-edited or edge-case metadata: a segment
+        // whose cursor is already past its end is complete by definition.
+        if use_range && end != u64::MAX && cur > end {
+            let mut segs = shared.segs.lock().unwrap_or_else(|e| e.into_inner());
+            segs[my_seg].completed = true;
+            if let Some(new_idx) = try_steal(&mut segs) {
+                my_seg = new_idx;
+                drop(segs);
+                continue 'worker;
+            }
+            return Ok(());
+        }
+
         let mut attempt = 0u32;
         'attempt: loop {
             if shared.aborted.load(Ordering::SeqCst) {

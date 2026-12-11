@@ -1,0 +1,21 @@
+{
+  "name": "@codinglombok/lombokdownload",
+  "version": "0.1.0",
+  "description": "Multi-segment HTTP download accelerator with crash-safe resume, bounded batch queue, rotating logs and security hardening (Node.js bindings)",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codinglombok/LombokDownload"
+  },
+  "keywords": ["download", "downloader", "http", "resumable", "napi", "rust"],
+  "engines": {
+    "node": ">=10"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lombokdownload.node"
+  ]
+}

@@ -15,7 +15,6 @@ crate-type = ["rlib", "cdylib", "staticlib"]
 [dependencies]
 lombokdownload-core.workspace = true
 tokio.workspace = true
-serde_json.workspace = true
 
 [build-dependencies]
 cbindgen.workspace = true

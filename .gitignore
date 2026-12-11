@@ -10,8 +10,13 @@
 *.log
 logs/
 
-# Node.js
+# Node.js native binding build artifacts
 node_modules/
+*.node
+
+# Python extension-module build artifact
+_native.so
+
 
 # Python
 __pycache__/

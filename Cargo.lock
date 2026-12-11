@@ -899,6 +899,7 @@ dependencies = [
  "clap",
  "indicatif",
  "lombokdownload-core",
+ "serde_json",
  "sha2",
  "tokio",
 ]
@@ -927,7 +928,6 @@ version = "0.1.0"
 dependencies = [
  "cbindgen",
  "lombokdownload-core",
- "serde_json",
  "tokio",
 ]
 

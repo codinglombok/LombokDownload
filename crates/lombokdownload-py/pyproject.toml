@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "lombokdownload"
+version = "0.1.0"
+description = "Multi-segment HTTP download accelerator with crash-safe resume, bounded batch queue, rotating logs and security hardening"
+readme = "README-pypi.md"
+requires-python = ">=3.8"
+license = { text = "MIT OR Apache-2.0" }
+authors = [{ name = "codinglombok maintainers" }]
+keywords = ["download", "downloader", "http", "resumable", "parallel"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Networking",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "lombokdownload._native"
+features = ["pyo3/extension-module"]

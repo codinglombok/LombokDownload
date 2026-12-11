@@ -68,6 +68,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `download`/`downloadBatchFile`/`resume`, task controls, snapshots) with
   `package.json` (`@codinglombok/lombokdownload`), `index.js` loader and
   hand-maintained `index.d.ts`; verified end-to-end with Node v24.
+### Added — Stage 5: international open-source documentation
+
+- Root governance set: `README.md` (badges, Mermaid architecture diagram,
+  CLI/Python/Node/C usage with the real API, extension + NMH install guide,
+  docs index), `CONTRIBUTING.md` (Conventional Commits, anti-stub contract,
+  i18n contribution flow), `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1),
+  `SECURITY.md` (private reporting, implemented mitigations, 48h/7d/90d
+  timeline), `GOVERNANCE.md` (BDFN, ADR flow, release process), `CITATION.cff`.
+- `docs/` suite: MASTERPLAN (roadmap + non-goals), ARCHITECTURE (Mermaid state
+  machine, bounded queue, rotation lifecycle, SSRF layers), PROTOCOL_SPEC
+  (`.ldmeta` schema, log format, batch formats, NMH envelopes, C-ABI table),
+  THREAT_MODEL (STRIDE per component, residual risks), LIBRARIES (20
+  dependencies + license audit), FFI_PORTING_GUIDE (C/C++/Go/C#/Dart/Swift),
+  I18N_GUIDE, TESTING_STRATEGY, BENCHMARKS (methodology only, every result
+  `UNVERIFIED / PENDING_RUN`), AUDIT_CHECKLIST, FULL_SUMMARY, and ADRs 001–003.
+- Internal link check: 23 markdown files, 0 failures; no placeholder tokens.
+
 ### Added — Stage 6: SHA-pinned CI, security & release workflows
 
 - `.github/workflows/ci.yml` — 3-OS matrix (Ubuntu/Windows/macOS):

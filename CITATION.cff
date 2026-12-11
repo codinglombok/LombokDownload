@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: LombokDownload
+message: >-
+  If you use LombokDownload in your research, please cite it
+  using this metadata file.
+type: software
+authors:
+  - name: codinglombok maintainers
+    website: https://github.com/codinglombok
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT OR Apache-2.0
+repository-code: https://github.com/codinglombok/LombokDownload
+url: https://github.com/codinglombok/LombokDownload
+abstract: >-
+  LombokDownload is a multi-segment HTTP/HTTPS download accelerator
+  written in Rust. It downloads files as parallel byte-range segments
+  with dynamic work-stealing, survives crashes through an atomically
+  written resume state file (.ldmeta), paces large batch lists through
+  a bounded queue with exponential backoff, records a rotating
+  activity log, and treats SSRF and path traversal as first-class
+  threats. The core engine is exposed as a command-line interface, a
+  browser Native Messaging Host, and bindings for C/C++, Python,
+  Node.js, Go, C#, Dart and Swift. Distributed under the dual license
+  MIT OR Apache-2.0.
+keywords:
+  - download
+  - downloader
+  - http
+  - resumable
+  - parallel
+  - rust

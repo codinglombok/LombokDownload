@@ -164,8 +164,31 @@ impl DownloadMetadata {
 
     /// Removes the state file and any leftover tmp file (ignore missing).
     pub fn remove_files(output_path: &Path) {
-        let _ = std::fs::remove_file(DownloadMetadata::meta_path_for(output_path));
-        let _ = std::fs::remove_file(DownloadMetadata::tmp_path_for(output_path));
+        // Real-time antivirus scanners on Windows briefly hold just-closed
+        // files open, so a delete right after the final atomic save can fail
+        // transiently with a sharing violation (os error 5/32) — the same
+        // window `save()` retries for. Without a retry the stale `.ldmeta`
+        // survives a *completed* download, so the file still looks
+        // resumable. Retry with the same short backoff; a missing file (the
+        // common case) is gone on attempt one and a stubborn error stays
+        // best-effort so the completion path keeps moving.
+        for path in [
+            DownloadMetadata::meta_path_for(output_path),
+            DownloadMetadata::tmp_path_for(output_path),
+        ] {
+            let mut delay = Duration::from_millis(10);
+            loop {
+                match std::fs::remove_file(&path) {
+                    Ok(()) => break,
+                    Err(err) if err.kind() == std::io::ErrorKind::NotFound => break,
+                    Err(_) if delay < Duration::from_millis(320) => {
+                        std::thread::sleep(delay);
+                        delay *= 2;
+                    }
+                    Err(_) => break,
+                }
+            }
+        }
     }
 
     /// `true` when every segment is marked completed.

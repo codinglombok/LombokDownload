@@ -53,6 +53,11 @@ _Nothing yet._
   example with MSVC (`cl.exe` via `vcvars64`, linking against
   `lombokdownload_ffi.dll.lib`) so the Windows compiler is exercised on
   every push as well.
+- CI (Windows): `cli_resume_after_interrupted_download` failed its
+  completed-download cleanup assertion — `remove_files()` swallowed a
+  transient sharing violation on the freshly saved `.ldmeta` (real-time AV
+  lock), leaving the state file behind so the file still looked resumable.
+  The removal now retries with the same short backoff as the atomic save.
 - CI: `test (macos-latest)` failed at "build Python extension module" —
   `lombokdownload-py` never emitted the macOS extension-module linker args
   (`-undefined dynamic_lookup`), so the cdylib tried to link libpython.

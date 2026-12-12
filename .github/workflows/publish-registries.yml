@@ -76,7 +76,7 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org/
       - name: build native binding
-        run: cargo build --release -p lombokdownload-node
+        run: cargo build --release --locked -p lombokdownload-node
       - name: stage binding for npm
         run: |
           cp target/release/liblombokdownload_node.so crates/lombokdownload-node/lombokdownload.node

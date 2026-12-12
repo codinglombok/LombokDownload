@@ -32,6 +32,19 @@ _Nothing yet._
 
 ### Fixed
 
+- Windows: `b_disconnect_then_resume_succeeds` was flaky on Windows CI.
+  `DownloadMetadata::save()` removed the existing `.ldmeta` before renaming
+  (a non-atomic window), and `std::fs::rename` on Windows already replaces
+  the destination (MoveFileExW with MOVEFILE_REPLACE_EXISTING), so the
+  remove-then-rename dance was unnecessary. Windows Defender on GitHub
+  runners briefly holds just-closed files open, which made the initial save
+  fail with a sharing violation; the engine then aborted before any worker
+  ran and no `.ldmeta` existed. The save is now a single rename with a short
+  retry backoff (6 attempts over ~310 ms) to absorb transient AV locks.
+- SonarCloud `githubactions:S8549` (security rating C on new code): four
+  `cargo build` steps ran without `--locked` (ci.yml py/node/ffi, and the
+  npm binding build in publish-registries.yml). All now pass `--locked` so
+  CI fails loudly if `Cargo.lock` is ever out of date.
 - CI: `test (ubuntu-latest)` failed at "compile the C example against the
   header" because nothing built `liblombokdownload_ffi.so` first (earlier
   steps only build the `py` and `node` cdylibs); ci.yml now runs

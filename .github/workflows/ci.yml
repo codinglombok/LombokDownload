@@ -61,7 +61,6 @@ jobs:
         run: test -f crates/lombokdownload-ffi/include/lombokdownload.h && grep -q "LOMBOKDOWNLOAD_H" crates/lombokdownload-ffi/include/lombokdownload.h
 
       - name: build FFI shared library (needed by the C example link check)
-        if: runner.os != 'Windows'
         run: cargo build --locked -p lombokdownload-ffi
 
       - name: compile the C example against the header (Linux/macOS)
@@ -72,6 +71,16 @@ jobs:
             -I crates/lombokdownload-ffi/include \
             -L target/debug -llombokdownload_ffi -lpthread -ldl -lm \
             -o /tmp/ld_example && echo "C example linked"
+
+      - name: compile the C example against the header (Windows MSVC)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set "VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          if not exist "%VCVARS%" set "VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\2022\Professional\VC\Auxiliary\Build\vcvars64.bat"
+          if not exist "%VCVARS%" set "VCVARS=C:\Program Files (x86)\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
+          call "%VCVARS%"
+          cl /nologo /W0 crates\lombokdownload-ffi\examples\example.c /I crates\lombokdownload-ffi\include /link target\debug\lombokdownload_ffi.dll.lib /OUT:example_c.exe && echo C example linked
 
   cargo-deny:
     name: licenses & advisories (cargo-deny)

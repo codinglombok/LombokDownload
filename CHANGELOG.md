@@ -49,6 +49,10 @@ _Nothing yet._
   header" because nothing built `liblombokdownload_ffi.so` first (earlier
   steps only build the `py` and `node` cdylibs); ci.yml now runs
   `cargo build -p lombokdownload-ffi` before the link check.
+- CI: the C example link check was skipped on Windows; it now compiles the
+  example with MSVC (`cl.exe` via `vcvars64`, linking against
+  `lombokdownload_ffi.dll.lib`) so the Windows compiler is exercised on
+  every push as well.
 - CI: `test (macos-latest)` failed at "build Python extension module" —
   `lombokdownload-py` never emitted the macOS extension-module linker args
   (`-undefined dynamic_lookup`), so the cdylib tried to link libpython.

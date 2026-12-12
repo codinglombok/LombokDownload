@@ -12,6 +12,11 @@ name = "lombokdownload_py"
 path = "src/lib.rs"
 crate-type = ["rlib", "cdylib"]
 
+[build-dependencies]
+# Emits `-undefined dynamic_lookup` on macOS so the cdylib links without
+# libpython (pyo3 "Building and distribution" → "Manual builds").
+pyo3-build-config = "0.29"
+
 [dependencies]
 lombokdownload-core.workspace = true
 tokio.workspace = true

@@ -2362,6 +2362,7 @@ version = "0.1.0"
 dependencies = [
  "lombokdownload-core",
  "pyo3",
+ "pyo3-build-config",
  "tokio",
 ]
 

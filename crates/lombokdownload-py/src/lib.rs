@@ -188,7 +188,7 @@ fn engine_version() -> &'static str {
 #[pymodule]
 fn _native(py: Python<'_>, module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<LombokDownloader>()?;
-    module.add_function(wrap_pyfunction!(engine_version, py)?);
+    module.add_function(wrap_pyfunction!(engine_version, py)?)?;
     module.add("__version__", lombokdownload_core::VERSION)?;
     Ok(())
 }

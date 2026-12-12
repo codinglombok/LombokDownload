@@ -270,7 +270,9 @@ async fn spawned_binary_speaks_framed_json() {
     assert!(status.success(), "nmh exited with {status}");
 }
 
-/// `install` writes valid manifests honoring HOME.
+/// `install` writes valid manifests honoring HOME. The manifest directory
+/// layout differs per OS, so the expected count and paths are platform-aware
+/// (this test used to hard-code the Linux layout and failed on Windows).
 #[test]
 fn install_writes_host_manifests() {
     let dir = temp_dir("install");
@@ -285,32 +287,81 @@ fn install_writes_host_manifests() {
     let written =
         lombokdownload_nmh::install_host_manifests(Some(chrome_id), Some(firefox_id), &exe, &home)
             .expect("install");
-    assert_eq!(
-        written.len(),
-        4,
-        "chrome x3 (google-chrome/chromium/edge) + firefox x1"
-    );
 
-    // Verify content of one chrome manifest and the firefox one.
-    let chrome_manifest = home
-        .join(".config/google-chrome/NativeMessagingHosts")
-        .join("codinglombok.lombokdownload.json");
-    let m: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&chrome_manifest).unwrap()).unwrap();
-    assert_eq!(m["name"], "codinglombok.lombokdownload");
-    assert_eq!(m["type"], "stdio");
-    assert_eq!(
-        m["allowed_origins"][0],
-        format!("chrome-extension://{chrome_id}/")
-    );
-    assert_eq!(m["path"], exe.display().to_string());
+    #[cfg(windows)]
+    {
+        // Windows: one shared manifest directory per browser vendor plus an
+        // HKCU registry value written by `reg add` (best-effort, no check).
+        assert_eq!(
+            written.len(),
+            2,
+            "chrome x1 + firefox x1 under AppData/Local/lombokdownload"
+        );
+        let manifest = home
+            .join("AppData/Local/lombokdownload/NativeMessagingHosts")
+            .join("codinglombok.lombokdownload.json");
+        let m: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&manifest).unwrap()).unwrap();
+        assert_eq!(m["name"], "codinglombok.lombokdownload");
+        assert_eq!(m["type"], "stdio");
+        assert_eq!(m["path"], exe.display().to_string());
+    }
 
-    let ff_manifest = home
-        .join(".mozilla/native-messaging-hosts")
-        .join("codinglombok.lombokdownload.json");
-    let m: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&ff_manifest).unwrap()).unwrap();
-    assert_eq!(m["allowed_extensions"][0], firefox_id);
+    #[cfg(target_os = "macos")]
+    {
+        assert_eq!(
+            written.len(),
+            2,
+            "chrome x1 + firefox x1 under ~/Library/Application Support"
+        );
+        let chrome_manifest = home
+            .join("Library/Application Support/Google/Chrome/NativeMessagingHosts")
+            .join("codinglombok.lombokdownload.json");
+        let m: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&chrome_manifest).unwrap()).unwrap();
+        assert_eq!(m["name"], "codinglombok.lombokdownload");
+        assert_eq!(m["type"], "stdio");
+        assert_eq!(
+            m["allowed_origins"][0],
+            format!("chrome-extension://{chrome_id}/")
+        );
+        assert_eq!(m["path"], exe.display().to_string());
+        let ff_manifest = home
+            .join("Library/Application Support/Mozilla/NativeMessagingHosts")
+            .join("codinglombok.lombokdownload.json");
+        let m: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&ff_manifest).unwrap()).unwrap();
+        assert_eq!(m["allowed_extensions"][0], firefox_id);
+    }
+
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        assert_eq!(
+            written.len(),
+            4,
+            "chrome x3 (google-chrome/chromium/edge) + firefox x1"
+        );
+        // Verify content of one chrome manifest and the firefox one.
+        let chrome_manifest = home
+            .join(".config/google-chrome/NativeMessagingHosts")
+            .join("codinglombok.lombokdownload.json");
+        let m: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&chrome_manifest).unwrap()).unwrap();
+        assert_eq!(m["name"], "codinglombok.lombokdownload");
+        assert_eq!(m["type"], "stdio");
+        assert_eq!(
+            m["allowed_origins"][0],
+            format!("chrome-extension://{chrome_id}/")
+        );
+        assert_eq!(m["path"], exe.display().to_string());
+
+        let ff_manifest = home
+            .join(".mozilla/native-messaging-hosts")
+            .join("codinglombok.lombokdownload.json");
+        let m: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&ff_manifest).unwrap()).unwrap();
+        assert_eq!(m["allowed_extensions"][0], firefox_id);
+    }
 }
 
 /// JSON validation of both extension manifests (Stage 3 gate).

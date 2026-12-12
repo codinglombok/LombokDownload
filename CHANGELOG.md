@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.1.0] - 2026-12-12
+
 ### Changed
 
 - Upgraded the workspace dependency set: `pyo3` 0.22 → 0.29 (clears
@@ -212,4 +216,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag) and `linux-deb` job (`cargo-deb`); SHA256SUMS now covers every asset.
 - ADR-004 records the egui/eframe choice over Tauri/GTK/Electron and its
   consequences (TD-016/017/018).
-

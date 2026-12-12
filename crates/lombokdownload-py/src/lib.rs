@@ -3,12 +3,6 @@
 //! Exposed as `lombokdownload._native` via maturin and re-exported by
 //! `python/lombokdownload/__init__.py` with typing stubs in `__init__.pyi`.
 
-// pyo3 0.22's `#[pymethods]`/`#[pymodule]` expansion contains PyErr -> PyErr
-// shim conversions (GilRefs deprecation path) that clippy::useless_conversion
-// flags with our signatures as the reported span. Scoped allow, removed once
-// pyo3 is bumped past 0.22.
-#![allow(clippy::useless_conversion)]
-
 use std::path::PathBuf;
 
 use pyo3::exceptions::PyRuntimeError;
@@ -35,7 +29,7 @@ fn outcome_to_dict<'py>(
     py: Python<'py>,
     outcome: &DownloadOutcome,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let dict = PyDict::new_bound(py);
+    let dict = PyDict::new(py);
     dict.set_item("url", &outcome.url)?;
     dict.set_item("output_path", &outcome.output_path)?;
     dict.set_item("bytes", outcome.bytes)?;
@@ -95,8 +89,7 @@ impl LombokDownloader {
         req.connections = connections;
         req.sha256 = sha256;
         let engine = self.engine.clone();
-        let outcome =
-            py.allow_threads(|| self.rt.block_on(engine.download(req)).map_err(to_pyerr))?;
+        let outcome = py.detach(|| self.rt.block_on(engine.download(req)).map_err(to_pyerr))?;
         let dict = outcome_to_dict(py, &outcome)?;
         Ok(dict.into_any().unbind())
     }
@@ -119,18 +112,18 @@ impl LombokDownloader {
         }
         .map_err(to_pyerr)?;
         let engine = self.engine.clone();
-        let summary = py.allow_threads(|| {
+        let summary = py.detach(|| {
             self.rt
                 .block_on(engine.download_batch(&parsed, &PathBuf::from(output_dir)))
                 .map_err(to_pyerr)
         })?;
-        let dict = PyDict::new_bound(py);
+        let dict = PyDict::new(py);
         dict.set_item("total", summary.total)?;
         dict.set_item("succeeded", summary.succeeded)?;
         dict.set_item("failed", summary.failed)?;
-        let results = PyList::empty_bound(py);
+        let results = PyList::empty(py);
         for r in &summary.results {
-            let item = PyDict::new_bound(py);
+            let item = PyDict::new(py);
             item.set_item("url", &r.url)?;
             item.set_item("output_path", r.output_path.clone())?;
             item.set_item("bytes", r.bytes)?;
@@ -146,7 +139,7 @@ impl LombokDownloader {
     /// Resumes a download from an existing `.ldmeta` file.
     fn resume(&self, py: Python<'_>, meta_path: String) -> PyResult<Py<PyAny>> {
         let engine = self.engine.clone();
-        let outcome = py.allow_threads(|| {
+        let outcome = py.detach(|| {
             self.rt
                 .block_on(engine.resume(&PathBuf::from(&meta_path)))
                 .map_err(to_pyerr)
@@ -169,9 +162,9 @@ impl LombokDownloader {
     /// (`id`, `url`, `status`, `bytes_done`, `total_bytes`, `output_path`,
     /// `error`).
     fn task_snapshot(&self, py: Python<'_>) -> PyResult<Py<PyAny>> {
-        let list = PyList::empty_bound(py);
+        let list = PyList::empty(py);
         for t in self.engine.task_snapshot() {
-            let item = PyDict::new_bound(py);
+            let item = PyDict::new(py);
             item.set_item("id", t.id)?;
             item.set_item("url", t.url)?;
             item.set_item("status", format!("{:?}", t.status).to_lowercase())?;
@@ -195,7 +188,7 @@ fn engine_version() -> &'static str {
 #[pymodule]
 fn _native(py: Python<'_>, module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<LombokDownloader>()?;
-    module.add_function(wrap_pyfunction_bound!(engine_version, py)?)?;
+    module.add_function(wrap_pyfunction!(engine_version, py)?);
     module.add("__version__", lombokdownload_core::VERSION)?;
     Ok(())
 }

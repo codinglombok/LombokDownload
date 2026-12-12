@@ -60,6 +60,10 @@ jobs:
         shell: bash
         run: test -f crates/lombokdownload-ffi/include/lombokdownload.h && grep -q "LOMBOKDOWNLOAD_H" crates/lombokdownload-ffi/include/lombokdownload.h
 
+      - name: build FFI shared library (needed by the C example link check)
+        if: runner.os != 'Windows'
+        run: cargo build -p lombokdownload-ffi
+
       - name: compile the C example against the header (Linux/macOS)
         if: runner.os != 'Windows'
         shell: bash

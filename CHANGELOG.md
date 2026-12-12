@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- CI: `test (ubuntu-latest)` failed at "compile the C example against the
+  header" because nothing built `liblombokdownload_ffi.so` first (earlier
+  steps only build the `py` and `node` cdylibs); ci.yml now runs
+  `cargo build -p lombokdownload-ffi` before the link check.
+- CI: `test (macos-latest)` failed at "build Python extension module" —
+  `lombokdownload-py` never emitted the macOS extension-module linker args
+  (`-undefined dynamic_lookup`), so the cdylib tried to link libpython.
+  Added a build.rs calling
+  `pyo3_build_config::add_extension_module_link_args()` per the official
+  pyo3 "Building and distribution" guide.
 - `install_writes_host_manifests` NMH acceptance test is platform-aware:
   it hard-coded the Linux manifest layout (4 files under `~/.config`) and
   therefore failed on Windows (2 files under `AppData/Local/lombokdownload`).

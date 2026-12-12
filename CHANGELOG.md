@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded the workspace dependency set: `pyo3` 0.22 → 0.29 (clears
+  RUSTSEC-2025-0020 and RUSTSEC-2026-0177 reported by `cargo-deny` /
+  `cargo-audit`), `rand` 0.8 → 0.10, `sha2` 0.10 → 0.11, `fluent-bundle`
+  0.15 → 0.16, `cbindgen` 0.27 → 0.29 (regenerated `lombokdownload.h`
+  with C23 fixed-type enums, C11-compatible fallback), and
+  `napi`/`napi-derive` 2.16 → 3.8 (`napi-build` stays 2.7 per napi-rs 3).
+  Code adjustments: `rand::thread_rng().gen_range(..)` →
+  `rand::random_range(..)`, pyo3 `new_bound`/`empty_bound`/
+  `wrap_pyfunction_bound!`/`allow_threads` → the 0.29 names
+  (`new`, `empty`, `wrap_pyfunction!`, `detach`).
+
+### Fixed
+
+- `install_writes_host_manifests` NMH acceptance test is platform-aware:
+  it hard-coded the Linux manifest layout (4 files under `~/.config`) and
+  therefore failed on Windows (2 files under `AppData/Local/lombokdownload`).
+  Windows, macOS and Linux now assert their real layouts.
+
 ### Added
 
 - Cargo workspace with 6 crates (`lombokdownload-core`, `lombokdownload-ffi`,

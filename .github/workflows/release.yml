@@ -102,6 +102,11 @@ jobs:
           else
             tar czf "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.tar.gz" "$BIN"
           fi
+          # Drop the unpacked staging directory; only the archive ships as an
+          # artifact. Uploading the staging tree as well made download-artifact
+          # spill loose directories into dist/, where `gh release upload`
+          # aborts with HTTP 422 "... is a directory".
+          rm -rf "$BIN"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -202,7 +207,7 @@ jobs:
       - name: generate SHA256SUMS.txt
         run: |
           cd dist
-          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -print0 \
+          find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' -printf '%f\0' \
             | xargs -0 sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
@@ -210,7 +215,16 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Re-runnable: drop any release already attached to this tag plus
+          # stale "untagged-*" drafts left behind by earlier failed attempts,
+          # then recreate. Deleting the release keeps the tag itself intact.
+          gh release list --json tagName,isDraft \
+            --jq '.[] | select(.isDraft or .tagName == env.GITHUB_REF_NAME) | .tagName' \
+            | while read -r t; do gh release delete "$t" --yes; done
           gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
             --title "LombokDownload $GITHUB_REF_NAME" \
             --notes "See CHANGELOG.md for the release notes."
-          gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          # Upload regular files only: dist/ can contain directories, which
+          # gh refuses with HTTP 422 "... is a directory".
+          find dist -maxdepth 1 -type f -print0 \
+            | xargs -0 -r gh release upload "$GITHUB_REF_NAME" --clobber

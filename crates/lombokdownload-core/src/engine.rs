@@ -8,7 +8,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
-use rand::Rng;
 use reqwest::header::{IF_RANGE, RANGE};
 use reqwest::StatusCode;
 use serde::Serialize;
@@ -1041,7 +1040,7 @@ impl DownloadEngine {
                 // jitter). A `queue_delay_ms` of 0 disables pacing entirely,
                 // which integration tests use for deterministic overlap.
                 if cfg.queue_delay_ms > 0 {
-                    let jitter: u64 = rand::thread_rng().gen_range(0..250);
+                    let jitter: u64 = rand::random_range(0..250);
                     tokio::time::sleep(Duration::from_millis(
                         cfg.queue_delay_ms.saturating_add(jitter),
                     ))
@@ -1067,7 +1066,7 @@ impl DownloadEngine {
                         }
                         Err(e) if e.is_retryable() && attempt < cfg.max_retries_per_file => {
                             attempt += 1;
-                            let jitter: u64 = rand::thread_rng().gen_range(0..250);
+                            let jitter: u64 = rand::random_range(0..250);
                             let backoff = cfg
                                 .request_delay_ms
                                 .saturating_mul(1u64 << attempt.min(6))
@@ -1184,7 +1183,7 @@ async fn sha256_file(path: &Path) -> Result<String, DownloadError> {
 }
 
 async fn backoff_sleep(base_ms: u64, attempt: u32) {
-    let jitter: u64 = rand::thread_rng().gen_range(0..250);
+    let jitter: u64 = rand::random_range(0..250);
     let ms = base_ms
         .saturating_mul(1u64 << attempt.min(6))
         .saturating_add(jitter);

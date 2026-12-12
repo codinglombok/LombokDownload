@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `rand::random_range(..)`, pyo3 `new_bound`/`empty_bound`/
   `wrap_pyfunction_bound!`/`allow_threads` → the 0.29 names
   (`new`, `empty`, `wrap_pyfunction!`, `detach`).
+- Documented the two remaining `quick-xml` 0.30 advisories
+  (RUSTSEC-2026-0194 / RUSTSEC-2026-0195) as accepted in `deny.toml` and
+  `audit.toml`: the crate is pinned transitively by `eframe` 0.29's Linux
+  accessibility stack and only parses AT-SPI data from the session D-Bus
+  (not attacker-controlled input). Removal is tracked as TD-020 and happens
+  with the next `eframe` upgrade.
 
 ### Fixed
 

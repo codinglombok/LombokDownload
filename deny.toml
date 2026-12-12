@@ -41,7 +41,20 @@ version = 2
 # Vulnerable (CVE) advisories fail the check; unmaintained/unsound/yanked
 # crates are reported by `cargo deny check advisories` without failing the
 # license gate.
-ignore = []
+#
+# quick-xml 0.30 (RUSTSEC-2026-0194 / RUSTSEC-2026-0195, unbounded
+# namespace allocation + quadratic attribute scan when parsing untrusted
+# XML) is pinned transitively by the Linux accessibility stack:
+# eframe 0.29 -> egui-winit -> accesskit_winit 0.22 -> accesskit_unix 0.12
+# -> atspi 0.6 -> zbus_xml 4 -> quick-xml ^0.30. The only XML it parses is
+# AT-SPI interface data from the session D-Bus (screen readers), which is
+# not attacker-controlled input in LombokDownload's threat model. Ignore is
+# limited to the exact IDs and expires with the eframe upgrade tracked in
+# TECH_DEBT.md TD-020 (which bumps quick-xml >= 0.41 and removes these).
+ignore = [
+    "RUSTSEC-2026-0194",
+    "RUSTSEC-2026-0195",
+]
 
 [bans]
 multiple-versions = "warn"

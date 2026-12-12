@@ -1,0 +1,13 @@
+# cargo-audit project config (used by security.yml `cargo audit` and locally).
+# Mirrors deny.toml [advisories].ignore — keep both in sync.
+#
+# quick-xml 0.30 (RUSTSEC-2026-0194 / RUSTSEC-2026-0195) is pinned
+# transitively by eframe 0.29's Linux accessibility stack
+# (accesskit_unix -> atspi -> zbus_xml -> quick-xml ^0.30). The parsed XML
+# is AT-SPI data from the session D-Bus, not attacker-controlled input.
+# Removal tracked in TECH_DEBT.md TD-020 (eframe upgrade).
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0194",
+    "RUSTSEC-2026-0195",
+]

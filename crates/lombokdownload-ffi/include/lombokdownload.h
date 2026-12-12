@@ -15,7 +15,11 @@
  * The SCREAMING_SNAKE variant names are deliberate: they are the exact
  * constant names exposed in the generated C header (`LD_OK`, ...).
  */
-enum LdStatus {
+enum LdStatus
+#if __STDC_VERSION__ >= 202311L
+  : int32_t
+#endif // __STDC_VERSION__ >= 202311L
+ {
     /**
      * Success.
      */
@@ -41,7 +45,11 @@ enum LdStatus {
      */
     LD_ERR_IO = 5,
 };
+#if __STDC_VERSION__ >= 202311L
+typedef enum LdStatus LdStatus;
+#else
 typedef int32_t LdStatus;
+#endif // __STDC_VERSION__ >= 202311L
 
 /**
  * Opaque engine handle. Created by [`ld_engine_new`], freed by

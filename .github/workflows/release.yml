@@ -45,6 +45,17 @@ jobs:
         with:
           targets: ${{ matrix.target }}
 
+      # rustup resolves rust-toolchain.toml inside the repo, so the target
+      # installed by the action above can land on a different toolchain than
+      # the one cargo uses here — cross targets (x86_64-apple-darwin on the
+      # arm64 macOS runner, aarch64-pc-windows-msvc on the x64 Windows
+      # runner) then fail with E0463 "can't find crate for core". Adding the
+      # target again from the repo directory resolves through the toolchain
+      # file and is idempotent.
+      - name: ensure rustup target for this matrix entry
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+
       - name: install cross (linux aarch64)
         if: matrix.cross
         run: cargo install --locked cross
@@ -69,14 +80,25 @@ jobs:
           for name in lombokdownload-gui lombokdownload lombokdownload-nmh; do
             if [ -f "$OUT/$name.exe" ]; then cp "$OUT/$name.exe" "$BIN/"; else cp "$OUT/$name" "$BIN/"; fi
           done
-          # Shared/static library + C header for FFI consumers.
-          ls "$OUT" | grep -E 'liblombokdownload_ffi\.(so|dylib|dll)' | while read -r f; do cp "$OUT/$f" "$BIN/"; done
+          # Shared/static library + C header for FFI consumers. Unix cdylibs
+          # carry the `lib` prefix; Windows produces a bare
+          # `lombokdownload_ffi.dll` plus its `dll.lib` import library.
+          ls "$OUT" | grep -E '(liblombokdownload_ffi\.(so|dylib)|lombokdownload_ffi\.dll(\.lib)?)' | while read -r f; do cp "$OUT/$f" "$BIN/"; done
           cp crates/lombokdownload-ffi/include/lombokdownload.h "$BIN/" 2>/dev/null || true
           cp README.md LICENSE-MIT LICENSE-APACHE "$BIN/" 2>/dev/null || true
-          # Archive per platform convention.
+          # Archive per platform convention. On Windows a real-time AV
+          # scanner briefly locks the freshly built exes, which made both
+          # archivers fail with exit 1 on the first release run; retry a
+          # few times and fail only if the archive really is missing.
           if [ "$EXT" = "zip" ]; then
-            7z a "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip" "$BIN" || \
-              powershell -Command "Compress-Archive -Path '$BIN' -DestinationPath 'release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip'"
+            for attempt in 1 2 3 4 5; do
+              if powershell -NoProfile -Command "Compress-Archive -Force -Path '$BIN' -DestinationPath 'release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip'"; then
+                break
+              fi
+              echo "Compress-Archive attempt $attempt failed (likely transient AV lock); retrying"
+              sleep 2
+            done
+            test -f "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.zip" || { echo "zip missing after retries"; exit 1; }
           else
             tar czf "release-artifacts/LombokDownload-${GITHUB_REF_NAME}-${T}.tar.gz" "$BIN"
           fi

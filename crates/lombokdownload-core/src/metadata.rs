@@ -7,6 +7,7 @@
 //! or the new complete state.
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
@@ -127,13 +128,24 @@ impl DownloadMetadata {
             f.write_all(&json)?;
             f.sync_all()?;
         } // tmp file handle closed before the rename
-          // On Windows, rename() fails when the destination exists; remove it
-          // first. On Unix the rename is atomic either way.
-        #[cfg(windows)]
-        if meta_path.exists() {
-            std::fs::remove_file(meta_path)?;
+          // `std::fs::rename` replaces an existing destination on every
+          // platform (Windows uses MoveFileExW with MOVEFILE_REPLACE_EXISTING),
+          // so there is no remove-then-rename gap and the state file is never
+          // momentarily absent. Real-time antivirus scanners on Windows briefly
+          // hold just-closed files open, which can make the rename fail
+          // transiently with a sharing violation (os error 5/32); retry with a
+          // short backoff before surfacing the error.
+        let mut delay = Duration::from_millis(10);
+        loop {
+            match std::fs::rename(&tmp_path, meta_path) {
+                Ok(()) => break,
+                Err(_) if delay < Duration::from_millis(320) => {
+                    std::thread::sleep(delay);
+                    delay *= 2;
+                }
+                Err(err) => return Err(err.into()),
+            }
         }
-        std::fs::rename(&tmp_path, meta_path)?;
         // Best-effort directory sync so the rename itself is durable.
         if let Some(parent) = meta_path.parent() {
             if let Ok(dir) = std::fs::File::open(parent) {

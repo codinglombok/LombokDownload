@@ -11,7 +11,7 @@ publish run fails.
 | --- | --- | --- | --- |
 | GitHub Releases | Archive per target (`LombokDownload-vX.Y.Z-<target>.tar.gz`/`.zip` with GUI, CLI, NMH, FFI library + header), browser-extension zips, Windows installer (Inno Setup), Debian `.deb`, `SHA256SUMS.txt` | push of a `v*.*.*` tag | `release.yml` (creates the release as a **draft**) |
 | crates.io | `lombokdownload-core`, `-ffi`, `-py`, `-node`, `-cli`, `-nmh` (in dependency order; `lombokdownload-gui` stays private) | publish of the GitHub release | `publish-registries.yml` |
-| PyPI | `lombokdownload` wheels for Linux x86_64/aarch64 (manylinux), macOS arm64, Windows x64 — built with maturin, uploaded via OIDC trusted publishing | publish of the GitHub release | `publish-registries.yml` |
+| PyPI | `lombokdownload` wheels for Linux x86_64/aarch64 (manylinux), macOS arm64, Windows x64 — built with maturin, uploaded via OIDC trusted publishing or the `PYPI_API_TOKEN` secret when that secret exists | publish of the GitHub release | `publish-registries.yml` |
 | npm | `@codinglombok/lombokdownload` (napi binding) | publish of the GitHub release | `publish-registries.yml` |
 
 `publish-registries.yml` also has a `workflow_dispatch` trigger — that is the
@@ -48,13 +48,25 @@ environment on first use; if you want publishes to require approval, add
 protection rules to it under *Settings → Environments → pypi* (a required
 reviewer will gate every publish until approved).
 
+As an alternative — or while the pending publisher is not yet registered —
+publish through a classic API token instead: create a token on pypi.org
+(*Account settings → API tokens*, scope: project `lombokdownload`) and add it
+as the repository secret `PYPI_API_TOKEN`. The workflow prefers that secret
+whenever it is set and falls back to trusted publishing (OIDC) only when it is
+empty, so switching channels never requires a workflow edit.
+
 ### crates.io
 
 1. Create an API token on crates.io (*Account settings → API tokens*) with
    the *publish-new* and *publish-update* scopes.
 2. Add it as the repository secret `CARGO_REGISTRY_TOKEN`
-   (*Settings → Secrets and variables → Actions*). If the secret is missing,
-   `cargo publish` fails immediately with a token error.
+   (*Settings → Secrets and variables → Actions*). If the secret is missing
+   or empty, `cargo publish` aborts before it even packages anything
+   (`error: no token found, please run cargo login` — reproduced locally in
+   under a second), which kills all five retry attempts in seconds. The
+   crates.io job therefore runs a preflight step first that fails fast with
+   setup instructions when the secret is unset (observed on the v0.1.1 run
+   of 2026-12-14).
 
 ### npm
 
@@ -109,7 +121,16 @@ platform wheel, …):
   (workflow renamed, environment changed, owner typo) causes exactly this
   error — see [PyPI's troubleshooting guide](https://docs.pypi.org/trusted-publishers/troubleshooting/).
   Observed on the v0.1.0 run of 2026-12-13 before the pending publisher was
-  registered.
+  registered and again, identically, on the v0.1.1 run of 2026-12-14. If the
+  pending publisher cannot be verified immediately, set the `PYPI_API_TOKEN`
+  secret and the workflow uploads through it instead (no OIDC involved).
+- **crates.io: `error: no token found, please run cargo login` — every
+  attempt fails within seconds.** `cargo publish` validates the registry
+  token before packaging or compiling anything, so a missing/empty
+  `CARGO_REGISTRY_TOKEN` secret fails all five retry attempts in seconds and
+  retrying cannot help; only setting the secret does. The crates.io job runs
+  a preflight step that detects this and fails fast with setup instructions.
+  Observed on the v0.1.1 run of 2026-12-14.
 - **crates.io: `couldn't read src/../../../locales/<lang>/main.ftl` during
   packaging.** `include_str!` referenced files outside the crate root, which
   `cargo publish` cannot package — verification failed inside the packaged

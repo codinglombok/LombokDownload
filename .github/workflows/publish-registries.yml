@@ -25,6 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+      # cargo publish checks the registry token before it does anything else
+      # (before packaging, before verification — reproduced locally: aborts in
+      # <1s with "no token found"). A missing/empty secret therefore kills all
+      # five retries in seconds and no amount of retrying helps. Fail fast
+      # with instructions instead (v0.1.1 run of 2026-12-14 failed exactly
+      # like this).
+      - name: preflight — require CARGO_REGISTRY_TOKEN
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+            echo "::error::CARGO_REGISTRY_TOKEN is unset or empty — cargo publish aborts in <1s with 'no token found'."
+            echo "::error::Fix: crates.io → Account settings → API tokens → create a token (publish-new + publish-update scopes), then add it as the repository secret CARGO_REGISTRY_TOKEN (Settings → Secrets and variables → Actions) and re-run this workflow."
+            exit 1
+          fi
+          echo "CARGO_REGISTRY_TOKEN present (${#CARGO_REGISTRY_TOKEN} chars)"
       # cargo publish verifies every crate by compiling it; the py crate's
       # verification links the cdylib against libpython (extension-module is
       # off for that plain build), so the dev headers must be present.
@@ -150,8 +166,19 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write("skip=true\n" if (existing and not missing) else "skip=false\n")
           PY
+      # Two upload paths: if the PYPI_API_TOKEN secret exists, use it (bypasses
+      # OIDC entirely — useful while the pending publisher on pypi.org is not
+      # yet registered or the exchange keeps answering invalid-publisher, as on
+      # the v0.1.1 runs of 2026-12-14). With the secret unset the step below
+      # falls back to trusted publishing via OIDC.
+      - name: publish to PyPI (API token)
+        if: steps.filter.outputs.skip != 'true' && secrets.PYPI_API_TOKEN != ''
+        uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
+        with:
+          packages-dir: crates/lombokdownload-py/dist-final
+          password: ${{ secrets.PYPI_API_TOKEN }}
       - name: publish to PyPI (trusted publishing)
-        if: steps.filter.outputs.skip != 'true'
+        if: steps.filter.outputs.skip != 'true' && secrets.PYPI_API_TOKEN == ''
         uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
         with:
           packages-dir: crates/lombokdownload-py/dist-final

@@ -13,6 +13,13 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// Fluent catalogs live inside the core crate (crate-local so `cargo
+/// publish` packages them); the WebExtension `_locales` stay at the
+/// repository root.
+fn core_locales() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("locales")
+}
+
 /// Parses `msg-id = value` pairs from a Fluent file (values may span lines
 /// only when indented; our generated files use single lines).
 fn parse_ftl(content: &str) -> BTreeMap<String, String> {
@@ -48,11 +55,11 @@ fn vars_of(value: &str) -> BTreeSet<String> {
 #[test]
 fn fluent_message_ids_and_variables_match_english() {
     let en = parse_ftl(
-        &std::fs::read_to_string(repo_root().join("locales/en/main.ftl")).expect("en ftl"),
+        &std::fs::read_to_string(core_locales().join("en/main.ftl")).expect("en ftl"),
     );
     assert!(!en.is_empty());
     for lang in AVAILABLE_LANGUAGES {
-        let content = std::fs::read_to_string(repo_root().join(format!("locales/{lang}/main.ftl")))
+        let content = std::fs::read_to_string(core_locales().join(format!("{lang}/main.ftl")))
             .unwrap_or_else(|e| panic!("{lang}: {e}"));
         let messages = parse_ftl(&content);
         let ids_en: BTreeSet<_> = en.keys().collect();
@@ -84,7 +91,7 @@ fn fluent_runtime_translates_every_language() {
         assert_ne!(text, "batch-finished", "{lang}: message missing");
         // Every single message resolves for every language (no gaps).
         let en =
-            parse_ftl(&std::fs::read_to_string(repo_root().join("locales/en/main.ftl")).unwrap());
+            parse_ftl(&std::fs::read_to_string(core_locales().join("en/main.ftl")).unwrap());
         for id in en.keys() {
             let s = i18n.t_plain(id);
             assert_ne!(s, *id, "{lang}: message {id} did not resolve");

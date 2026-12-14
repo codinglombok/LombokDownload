@@ -1,16 +1,18 @@
 //! Project Fluent based localization for 12 languages with a deterministic
 //! `en` fallback.
 //!
-//! All translation files are embedded at compile time from `locales/`, so the
-//! engine never touches the filesystem for lookups. `ar` is reported as RTL
-//! via [`text_direction`].
+//! All translation files are embedded at compile time from the crate-local
+//! `locales/` directory (it lives inside the crate so `cargo publish` can
+//! package it), so the engine never touches the filesystem for lookups.
+//! `ar` is reported as RTL via [`text_direction`].
 
 use std::collections::HashMap;
 
 use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
 use unic_langid::LanguageIdentifier;
 
-/// Languages shipped in `locales/` (order defines the display order).
+/// Languages shipped in the crate-local `locales/` directory (order
+/// defines the display order).
 pub const AVAILABLE_LANGUAGES: [&str; 12] = [
     "en", "id", "zh-Hans", "es", "ar", "hi", "fr", "de", "ja", "ko", "pt", "ru",
 ];
@@ -30,18 +32,18 @@ struct LangBundle {
 
 fn load_bundle(lang: &str) -> LangBundle {
     let source = match lang {
-        "en" => include_str!("../../../locales/en/main.ftl"),
-        "id" => include_str!("../../../locales/id/main.ftl"),
-        "zh-Hans" => include_str!("../../../locales/zh-Hans/main.ftl"),
-        "es" => include_str!("../../../locales/es/main.ftl"),
-        "ar" => include_str!("../../../locales/ar/main.ftl"),
-        "hi" => include_str!("../../../locales/hi/main.ftl"),
-        "fr" => include_str!("../../../locales/fr/main.ftl"),
-        "de" => include_str!("../../../locales/de/main.ftl"),
-        "ja" => include_str!("../../../locales/ja/main.ftl"),
-        "ko" => include_str!("../../../locales/ko/main.ftl"),
-        "pt" => include_str!("../../../locales/pt/main.ftl"),
-        "ru" => include_str!("../../../locales/ru/main.ftl"),
+        "en" => include_str!("../locales/en/main.ftl"),
+        "id" => include_str!("../locales/id/main.ftl"),
+        "zh-Hans" => include_str!("../locales/zh-Hans/main.ftl"),
+        "es" => include_str!("../locales/es/main.ftl"),
+        "ar" => include_str!("../locales/ar/main.ftl"),
+        "hi" => include_str!("../locales/hi/main.ftl"),
+        "fr" => include_str!("../locales/fr/main.ftl"),
+        "de" => include_str!("../locales/de/main.ftl"),
+        "ja" => include_str!("../locales/ja/main.ftl"),
+        "ko" => include_str!("../locales/ko/main.ftl"),
+        "pt" => include_str!("../locales/pt/main.ftl"),
+        "ru" => include_str!("../locales/ru/main.ftl"),
         other => unreachable!("unknown language compiled in: {other}"),
     };
     let resource =

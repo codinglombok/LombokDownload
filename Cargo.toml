@@ -11,14 +11,14 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/codinglombok/LombokDownload"
 authors = ["codinglombok maintainers"]
 
 [workspace.dependencies]
-lombokdownload-core = { path = "crates/lombokdownload-core", version = "0.1.0" }
+lombokdownload-core = { path = "crates/lombokdownload-core", version = "0.1.1" }
 tokio = { version = "1.40", features = ["full"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "stream"] }
 thiserror = "2.0"

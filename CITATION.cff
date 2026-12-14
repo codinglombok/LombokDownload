@@ -7,8 +7,8 @@ type: software
 authors:
   - name: codinglombok maintainers
     website: https://github.com/codinglombok
-version: 0.1.0
-date-released: 2026-12-11
+version: 0.1.1
+date-released: 2026-12-14
 license: MIT OR Apache-2.0
 repository-code: https://github.com/codinglombok/LombokDownload
 url: https://github.com/codinglombok/LombokDownload

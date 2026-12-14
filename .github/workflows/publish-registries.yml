@@ -49,7 +49,27 @@ jobs:
               continue
             fi
             echo "$crate $VERSION: publishing"
-            cargo publish -p "$crate"
+            # Each dependent crate's verification resolves its workspace
+            # dependencies from the registry, so a version published seconds
+            # ago may not be visible in the sparse index yet. Retry with
+            # backoff; an attempt whose upload actually landed reports the
+            # version as HTTP 200 and counts as success.
+            ok=0
+            for attempt in 1 2 3 4 5; do
+              if cargo publish -p "$crate"; then ok=1; break; fi
+              code=$(curl -sS -A "$UA" -o /dev/null -w '%{http_code}' \
+                "https://crates.io/api/v1/crates/$crate/$VERSION" || true)
+              if [ "$code" = "200" ]; then
+                echo "$crate $VERSION is already on crates.io — treated as published"
+                ok=1; break
+              fi
+              echo "attempt $attempt for $crate failed (crates.io API: $code); retrying"
+              sleep $((attempt * 15))
+            done
+            if [ "$ok" != "1" ]; then
+              echo "$crate $VERSION: publish failed after 5 attempts"
+              exit 1
+            fi
           done
 
   pypi:

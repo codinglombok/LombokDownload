@@ -1,6 +1,6 @@
 {
   "name": "@codinglombok/lombokdownload",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Multi-segment HTTP download accelerator with crash-safe resume, bounded batch queue, rotating logs and security hardening (Node.js bindings)",
   "main": "index.js",
   "types": "index.d.ts",

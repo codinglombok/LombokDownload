@@ -54,9 +54,8 @@ fn vars_of(value: &str) -> BTreeSet<String> {
 /// same variable names per message.
 #[test]
 fn fluent_message_ids_and_variables_match_english() {
-    let en = parse_ftl(
-        &std::fs::read_to_string(core_locales().join("en/main.ftl")).expect("en ftl"),
-    );
+    let en =
+        parse_ftl(&std::fs::read_to_string(core_locales().join("en/main.ftl")).expect("en ftl"));
     assert!(!en.is_empty());
     for lang in AVAILABLE_LANGUAGES {
         let content = std::fs::read_to_string(core_locales().join(format!("{lang}/main.ftl")))
@@ -90,8 +89,7 @@ fn fluent_runtime_translates_every_language() {
         }
         assert_ne!(text, "batch-finished", "{lang}: message missing");
         // Every single message resolves for every language (no gaps).
-        let en =
-            parse_ftl(&std::fs::read_to_string(core_locales().join("en/main.ftl")).unwrap());
+        let en = parse_ftl(&std::fs::read_to_string(core_locales().join("en/main.ftl")).unwrap());
         for id in en.keys() {
             let s = i18n.t_plain(id);
             assert_ne!(s, *id, "{lang}: message {id} did not resolve");

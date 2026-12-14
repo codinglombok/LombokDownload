@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "lombokdownload"
-version = "0.1.0"
+version = "0.1.1"
 description = "Multi-segment HTTP download accelerator with crash-safe resume, bounded batch queue, rotating logs and security hardening"
 readme = "README-pypi.md"
 requires-python = ">=3.8"

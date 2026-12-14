@@ -2280,7 +2280,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "lombokdownload-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -2293,7 +2293,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "csv",
  "fluent-bundle",
@@ -2311,7 +2311,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-ffi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cbindgen",
  "lombokdownload-core",
@@ -2320,7 +2320,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-gui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dirs",
  "eframe",
@@ -2336,7 +2336,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-nmh"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -2347,7 +2347,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-node"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "lombokdownload-core",
  "napi",
@@ -2358,7 +2358,7 @@ dependencies = [
 
 [[package]]
 name = "lombokdownload-py"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "lombokdownload-core",
  "pyo3",

@@ -12,7 +12,7 @@
 mod common;
 
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::{gen_range, seed_for, RouteCfg, TestServer};
 use lombokdownload_core::batch_parser::{parse_csv_batch, parse_txt_batch};
@@ -36,6 +36,29 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect::<String>()
+}
+
+/// Timeout for the post-success `.ldmeta` cleanup poll (see
+/// `wait_until_meta_gone`); generous for slow Windows CI runners where
+/// real-time AV scanners hold just-closed files open for a while.
+const META_CLEANUP_TIMEOUT: Duration = Duration::from_secs(15);
+
+/// Bounded wait for the engine's best-effort `.ldmeta` cleanup. On Windows a
+/// delete can transiently fail with a sharing violation while a real-time AV
+/// scanner holds the just-closed file open, so the removal may land slightly
+/// after `download`/`resume` returns. Polls instead of asserting instantly;
+/// a metadata file that is genuinely never removed still fails the test.
+async fn wait_until_meta_gone(meta_path: &std::path::Path, timeout: Duration) -> bool {
+    let deadline = Instant::now() + timeout;
+    loop {
+        if !meta_path.exists() {
+            return true;
+        }
+        if Instant::now() >= deadline {
+            return false;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
 }
 
 /// Engine configured to allow the loopback test server (the documented
@@ -79,7 +102,11 @@ async fn a_multi_segment_download_sha256_identical() {
         "content must be identical"
     );
     assert!(
-        !DownloadMetadata::meta_path_for(&file).exists(),
+        wait_until_meta_gone(
+            &DownloadMetadata::meta_path_for(&file),
+            META_CLEANUP_TIMEOUT
+        )
+        .await,
         "meta must be cleaned up"
     );
     let _ = std::fs::remove_dir_all(&out_dir);
@@ -135,7 +162,10 @@ async fn b_disconnect_then_resume_succeeds() {
     assert_eq!(outcome.bytes, 512 * 1024);
     let on_disk = std::fs::read(&file).expect("read output");
     assert_eq!(sha256_hex(&on_disk), expected_sha);
-    assert!(!meta_path.exists(), "meta must be removed after success");
+    assert!(
+        wait_until_meta_gone(&meta_path, META_CLEANUP_TIMEOUT).await,
+        "meta must be removed after success"
+    );
     let _ = std::fs::remove_dir_all(&out_dir);
 }
 

@@ -7,7 +7,7 @@
 //! or the new complete state.
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
@@ -16,6 +16,12 @@ use crate::timefmt;
 
 /// Current `.ldmeta` format version.
 pub const META_FORMAT_VERSION: u32 = 1;
+
+/// How long [`DownloadMetadata::remove_files`] keeps retrying a delete that
+/// fails with a sharing violation. Windows real-time AV scanners can hold a
+/// just-closed file open for seconds on slow CI runners; a missing file (the
+/// common case) never waits at all.
+const REMOVE_RETRY_BUDGET: Duration = Duration::from_secs(5);
 
 /// Saved state of one byte range segment.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -168,22 +174,25 @@ impl DownloadMetadata {
         // files open, so a delete right after the final atomic save can fail
         // transiently with a sharing violation (os error 5/32) — the same
         // window `save()` retries for. Without a retry the stale `.ldmeta`
-        // survives a *completed* download, so the file still looks
-        // resumable. Retry with the same short backoff; a missing file (the
-        // common case) is gone on attempt one and a stubborn error stays
-        // best-effort so the completion path keeps moving.
+        // survives a *completed* download, so the file still looks resumable
+        // and windows-latest CI observed exactly that flake (`meta must be
+        // removed after success`). A missing file (the common case) is gone
+        // on attempt one; a stubborn sharing violation is retried with a
+        // short backoff for up to [`REMOVE_RETRY_BUDGET`], after which the
+        // removal stays best-effort so the completion path keeps moving.
         for path in [
             DownloadMetadata::meta_path_for(output_path),
             DownloadMetadata::tmp_path_for(output_path),
         ] {
+            let deadline = Instant::now() + REMOVE_RETRY_BUDGET;
             let mut delay = Duration::from_millis(10);
             loop {
                 match std::fs::remove_file(&path) {
                     Ok(()) => break,
                     Err(err) if err.kind() == std::io::ErrorKind::NotFound => break,
-                    Err(_) if delay < Duration::from_millis(320) => {
+                    Err(_) if Instant::now() < deadline => {
                         std::thread::sleep(delay);
-                        delay *= 2;
+                        delay = (delay * 2).min(Duration::from_millis(250));
                     }
                     Err(_) => break,
                 }

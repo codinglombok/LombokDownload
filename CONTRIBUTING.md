@@ -58,9 +58,10 @@ Notes:
 - Python extension-module builds intentionally run with the feature off for
   plain tests; CI builds the module separately with
   `cargo build -p lombokdownload-py --features extension-module`.
-- The i18n gate reads `locales/` and `extensions/shared/_locales/` from the
-  repository root, so run the tests from the workspace root, not from inside a
-  crate directory.
+- The i18n gate reads the Fluent catalogs from
+  `crates/lombokdownload-core/locales/` (crate-local, so `cargo publish`
+  packages them) and the WebExtension catalogs from
+  `extensions/shared/_locales/` at the repository root.
 - Anything auxiliary (for example external validation scripts) belongs outside
   the repository and is invoked with an absolute path; the repository itself
   contains only buildable/testable project code.
@@ -128,8 +129,10 @@ requests changes if needed, and merges after the full CI matrix is green.
 LombokDownload ships 12 languages. Adding or improving a translation touches
 two catalogs that must stay in perfect parity:
 
-1. **Engine / CLI messages (Project Fluent).** Copy `locales/en/main.ftl` to
-   `locales/<lang>/main.ftl` and translate **all 17 message ids**
+1. **Engine / CLI messages (Project Fluent).** Copy
+   `crates/lombokdownload-core/locales/en/main.ftl` to
+   `crates/lombokdownload-core/locales/<lang>/main.ftl` and translate
+   **all 17 message ids**
    (`download-start`, `download-complete`, `download-failed`, `retry-attempt`,
    `server-file-changed`, `range-not-supported`, `checksum-mismatch`,
    `checksum-ok`, `batch-started`, `batch-finished`, `file-paused`,

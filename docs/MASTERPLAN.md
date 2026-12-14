@@ -26,7 +26,8 @@ documentation suite) closing the last gap. In scope were:
 - **Stage 3 — Native Messaging Host and extensions.** `lombokdownload-nmh`
   with framed JSON over stdio (1 MiB cap) and seven methods; Chromium MV3 and
   Firefox MV2 extensions with interception policy, link grabber and popup.
-- **Stage 4 — Internationalization.** 12 languages in `locales/*/main.ftl`
+- **Stage 4 — Internationalization.** 12 languages in
+  `crates/lombokdownload-core/locales/*/main.ftl`
   (17 message ids each) and `extensions/shared/_locales/*/messages.json`
   (22 keys each), enforced by the i18n completeness gate.
 - **Stage 5 — International documentation.** This documentation suite

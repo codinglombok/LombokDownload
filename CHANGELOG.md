@@ -7,7 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Fixed
+
+- ci(publish): the crates.io publish failed for v0.1.0 while packaging
+  `lombokdownload-core`: `include_str!` pulled the 12 engine `.ftl`
+  catalogs from the repository root (`src/../../../locales/…`), which does
+  not exist inside the packaged crate, so `cargo publish` verification
+  aborted with `couldn't read … No such file or directory` for every
+  language. The catalogs now live in `crates/lombokdownload-core/locales/`
+  (crate-local, so `cargo publish` packages them), the `load_bundle()`
+  arms embed `../locales/<lang>/main.ftl`, and the i18n completeness gate
+  and the translation docs point at the new location.
+- ci(publish): registry publishing is now idempotent for re-runs — the
+  crates.io job skips crate versions that already exist (checked via the
+  crates.io API), the PyPI jobs skip wheel files that are already uploaded
+  (compared by filename against pypi.org), and the npm job skips a version
+  that npm already has. A failed publish run can simply be re-run from the
+  Actions tab without bumping versions.
+- ci(publish): the PyPI jobs now declare the `pypi` GitHub environment;
+  that is the environment the PyPI trusted publisher must be registered
+  with (one-time pending-publisher setup — see `docs/RELEASING.md`).
+
+### Added
+
+- `docs/RELEASING.md`: release runbook with the one-time registry setup
+  (PyPI trusted publisher, crates.io `CARGO_REGISTRY_TOKEN`, npm
+  `NPM_TOKEN`), the tag-driven release flow, and troubleshooting for the
+  two failures observed on the v0.1.0 publish run (PyPI
+  `invalid-publisher` and the missing `locales/` files during crates.io
+  packaging).
 
 ## [0.1.0] - 2026-12-12
 

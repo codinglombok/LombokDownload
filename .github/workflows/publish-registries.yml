@@ -2,6 +2,12 @@ name: Publish registries
 
 # Publishing runs only for tagged releases and always from a `release`
 # published event, so the registry versions match the GitHub release.
+# `workflow_dispatch` is the re-run path (Actions tab): every publish step
+# below is idempotent — already-published crates.io/npm versions and
+# already-uploaded PyPI wheel files are skipped — so a failed run can simply
+# be re-run without bumping versions. It publishes whatever version the
+# manifests currently carry, so only re-run it while that version is still
+# the one you intend to publish (see docs/RELEASING.md).
 on:
   release:
     types: [published]
@@ -19,13 +25,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
-      - name: publish crates (dependency order)
+      # cargo publish verifies every crate by compiling it; the py crate's
+      # verification links the cdylib against libpython (extension-module is
+      # off for that plain build), so the dev headers must be present.
+      - name: install libpython headers for crate verification
+        run: sudo apt-get update && sudo apt-get install -y libpython3-dev
+      - name: publish crates (dependency order, idempotent)
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
+          set -euo pipefail
+          # Workspace members all share [workspace.package] version.
+          VERSION=$(cargo metadata --no-deps --format-version=1 \
+            | jq -r '.packages[] | select(.name=="lombokdownload-core") | .version')
+          UA="LombokDownload-release (+https://github.com/codinglombok/LombokDownload)"
           for crate in lombokdownload-core lombokdownload-ffi \
                        lombokdownload-py lombokdownload-node \
                        lombokdownload-cli lombokdownload-nmh; do
+            code=$(curl -sS -A "$UA" -o /dev/null -w '%{http_code}' \
+              "https://crates.io/api/v1/crates/$crate/$VERSION" || true)
+            if [ "$code" = "200" ]; then
+              echo "$crate $VERSION is already on crates.io — skipping"
+              continue
+            fi
+            echo "$crate $VERSION: publishing"
             cargo publish -p "$crate"
           done
 
@@ -45,6 +68,12 @@ jobs:
           - os: windows-latest
             target: x64
     runs-on: ${{ matrix.os }}
+    # The `pypi` environment is what the PyPI trusted publisher is registered
+    # against (owner codinglombok, repository LombokDownload, workflow
+    # publish-registries.yml, environment pypi — see docs/RELEASING.md).
+    # GitHub creates the environment on first use; add protection rules in
+    # the repository settings if publishes should need manual approval.
+    environment: pypi
     permissions:
       # Required for PyPI trusted publishing (OIDC).
       id-token: write
@@ -58,10 +87,54 @@ jobs:
           command: build
           args: --release --out dist --features pyo3/extension-module
           manylinux: ${{ matrix.manylinux || 'auto' }}
+      - id: filter
+        name: drop wheel files already on PyPI (idempotent re-runs)
+        shell: bash
+        env:
+          PACKAGE: lombokdownload
+        run: |
+          # PyPI rejects duplicate filenames, and maturin derives them from the
+          # version + platform tags, so a partially failed earlier run would
+          # fail again on re-upload. Publish only what pypi.org does not have.
+          python3 - <<'PY'
+          import json, os, shutil, urllib.request
+
+          dist = "crates/lombokdownload-py/dist"
+          staged = "crates/lombokdownload-py/dist-final"
+          shutil.rmtree(staged, ignore_errors=True)
+          os.makedirs(staged, exist_ok=True)
+
+          wheels = sorted(f for f in os.listdir(dist) if f.endswith(".whl"))
+          if not wheels:
+              raise SystemExit("no wheels found in " + dist)
+          version = wheels[0].split("-")[1]  # <name>-<version>-<abi>-<plat>.whl
+
+          existing = set()
+          try:
+              url = f"https://pypi.org/pypi/{os.environ['PACKAGE']}/{version}/json"
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  data = json.load(r)
+              existing = {u["filename"] for u in data.get("urls", [])}
+          except Exception as exc:
+              print(f"pypi.org lookup failed ({exc}); staging everything")
+
+          missing = []
+          for f in wheels:
+              if f in existing:
+                  print(f"{f}: already on PyPI — skipping")
+              else:
+                  shutil.copy2(os.path.join(dist, f), os.path.join(staged, f))
+                  missing.append(f)
+                  print(f"{f}: staged for upload")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("skip=true\n" if (existing and not missing) else "skip=false\n")
+          PY
       - name: publish to PyPI (trusted publishing)
+        if: steps.filter.outputs.skip != 'true'
         uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
         with:
-          packages-dir: crates/lombokdownload-py/dist
+          packages-dir: crates/lombokdownload-py/dist-final
 
   npm:
     name: npm (@codinglombok/lombokdownload)
@@ -80,8 +153,15 @@ jobs:
       - name: stage binding for npm
         run: |
           cp target/release/liblombokdownload_node.so crates/lombokdownload-node/lombokdownload.node
-      - name: publish to npm
+      - name: publish to npm (skip if the version already exists)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: |
+          PKG="@codinglombok/lombokdownload"
+          VER=$(node -p "require('./package.json').version")
+          if npm view "$PKG@$VER" version >/dev/null 2>&1; then
+            echo "$PKG@$VER is already on npm — skipping"
+          else
+            npm publish --access public
+          fi
         working-directory: crates/lombokdownload-node

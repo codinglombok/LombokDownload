@@ -107,7 +107,7 @@ in the real source tree. The stage-by-stage execution record is
       placeholder sets, non-empty values, RTL metadata for `ar`
       (see [I18N_GUIDE.md](I18N_GUIDE.md)).
 - [ ] New languages are registered in `AVAILABLE_LANGUAGES` **and** the
-      `load_bundle()` match arm; a language present in `locales/` but missing
+      `load_bundle()` match arm; a language present in `crates/lombokdownload-core/locales/` but missing
       from the match arm cannot load.
 
 ## 7. CI workflow hygiene

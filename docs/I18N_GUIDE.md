@@ -9,7 +9,8 @@ test gate blocks any drift.
 ## The two catalogs
 
 1. **Fluent (core engine / CLI user-facing messages)** —
-   `locales/<lang>/main.ftl`, embedded into the binary at compile time via
+   `crates/lombokdownload-core/locales/<lang>/main.ftl`, embedded into the
+   binary at compile time via
    `include_str!` in the `load_bundle()` match arm of
    `crates/lombokdownload-core/src/i18n.rs`.
 2. **WebExtension (browser popup UI)** —
@@ -21,7 +22,8 @@ test gate blocks any drift.
 
 ### Step 1 — Fluent file with all 17 message ids
 
-Copy `locales/en/main.ftl` to `locales/tr/main.ftl` and translate every id.
+Copy `crates/lombokdownload-core/locales/en/main.ftl` to
+`crates/lombokdownload-core/locales/tr/main.ftl` and translate every id.
 These are the 17 ids from `en` (the completeness test compares the sets, so
 none may be missing or renamed):
 
@@ -82,7 +84,7 @@ In `crates/lombokdownload-core/src/i18n.rs`:
 
 1. Add `"tr"` to `AVAILABLE_LANGUAGES` (order defines the display order).
 2. Add a match arm in `load_bundle()`:
-   `"tr" => include_str!("../../../locales/tr/main.ftl"),`
+   `"tr" => include_str!("../locales/tr/main.ftl"),`
 
 `normalize()` and `I18n::new()` pick up the new tag automatically
 (`tr-TR` requests resolve to `tr` via base-language matching; unknown tags

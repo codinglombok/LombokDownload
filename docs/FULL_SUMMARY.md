@@ -35,7 +35,7 @@ scanning, and a tag-driven release pipeline.
 | `crates/lombokdownload-py` | `python/lombokdownload/__init__.pyi` | `LombokDownloader(max_concurrent_files=3, segments_per_file=4, allow_private_network=False, global_rate_limit_bps=None, per_file_rate_limit_bps=None)` with `download`/`download_batch_file`/`resume`/`pause_task`/`resume_task`/`task_snapshot`; maturin builds `lombokdownload._native`. |
 | `crates/lombokdownload-node` | `index.d.ts` | napi `Downloader` with Promise-based `download`/`downloadBatchFile`/`resume`, `pauseTask`/`resumeTask`/`taskSnapshot`/`engineVersion`; `index.js` loads `lombokdownload.node` (or a cargo-built `liblombokdownload_node.*`). |
 | `extensions/` | `shared/*.js` | `nmh-client.js` (framed JSON-RPC client), `exclusion.js` (17 default excluded extensions, 7 default excluded domains), `grabber.js` (injectable `collectLinks`); chromium = MV3 service worker, firefox = MV2 background page with gecko id `lombokdownload@codinglombok.org`. |
-| `locales/` + `extensions/shared/_locales/` | `en/main.ftl`, `en/messages.json` | 12 languages x 17 Fluent ids x 22 WebExtension keys; parity enforced by test. |
+| `crates/lombokdownload-core/locales/` + `extensions/shared/_locales/` | `en/main.ftl`, `en/messages.json` | 12 languages x 17 Fluent ids x 22 WebExtension keys; parity enforced by test. |
 | `packaging/` | `homebrew`, `scoop`, `winget`, `aur` | Manifests ready for the first tagged release; hashes are stamped then (TD-014/TD-015). |
 | `.github/` | `workflows/` | ci.yml (3-OS matrix + cargo-deny), security.yml (cargo-audit, CycloneDX SBOM, CodeQL), release.yml (6 targets, SHA256SUMS), publish-registries.yml (crates.io, PyPI OIDC, npm). |
 

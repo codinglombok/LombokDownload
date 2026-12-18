@@ -19,7 +19,7 @@ serde_json.workspace = true
 url.workspace = true
 fluent-bundle.workspace = true
 unic-langid.workspace = true
-eframe = { version = "0.29", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "accesskit",
     "default_fonts",
     "glow",

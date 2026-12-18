@@ -34,7 +34,7 @@ indicatif = "0.17"
 fluent-bundle = "0.16"
 unic-langid = "0.9"
 sys-locale = "0.3"
-pyo3 = { version = "0.29", features = ["macros"] }
+pyo3 = { version = "0.30", features = ["macros"] }
 napi = { version = "3.8", default-features = false, features = ["napi4", "async", "tokio_rt"] }
 napi-derive = "3.8"
 cbindgen = "0.29"

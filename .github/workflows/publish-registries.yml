@@ -173,13 +173,13 @@ jobs:
       # falls back to trusted publishing via OIDC.
       - name: publish to PyPI (API token)
         if: steps.filter.outputs.skip != 'true' && secrets.PYPI_API_TOKEN != ''
-        uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: crates/lombokdownload-py/dist-final
           password: ${{ secrets.PYPI_API_TOKEN }}
       - name: publish to PyPI (trusted publishing)
         if: steps.filter.outputs.skip != 'true' && secrets.PYPI_API_TOKEN == ''
-        uses: pypa/gh-action-pypi-publish@ec4db0b4ddc65acdf4bff5fa45ac92d78b56bdf0 # v1.9.0
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: crates/lombokdownload-py/dist-final
 
